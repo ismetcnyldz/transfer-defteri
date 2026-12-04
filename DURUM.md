@@ -53,3 +53,11 @@ Bu dosya yeni bir Claude sohbetinde kaldığımız yerden devam etmek için öze
 - uetds-worker/: sabit IP sunucuda çalışacak gönderici (alan adları WSDL ile doğrulanacak). UETDS_IP sabiti sunucu kurulunca doldurulacak.
 - Siteye "Telefona yükleme" bölümü.
 - Gizlilik/Kullanım sayfaları /home/claude/work/*_body.html + build_legal.py ile hazır; firma unvan/adres/e-posta gelince yayınlanacak.
+
+## 4 Aralık 2026 — Güvenlik sertleştirme
+- Hukuki sayfalar: /gizlilik/ (KVKK aydınlatma), /sozlesme/ (kullanıcı sözleşmesi); kayıt formunda zorunlu onay kutusu. Hizmet sağlayıcı: Çağatay Yıldız.
+- `supabase/013_guvenlik.sql` CANLIDA UYGULANDI: IP bazlı hız sınırı (müşteri formu: IP başına 10 dk'da 8 / günde 40, firma başına saatte 120; üyelik: IP başına 10 dk'da 3 / günde 6), üyelikte şifre ≥ 8, yönetici/firma fonksiyonları ziyaretçiye (anon) kapalı. IP `cf-connecting-ip` başlığından okunuyor (canlıda doğrulandı).
+- Sayfalara CSP meta etiketi; supabase-js 2.45.4 SRI (integrity) ile kilitli — sürüm değişirse hash de güncellenmeli.
+- Giriş sayfasında başka sitenin içine gömülme (clickjacking) koruması.
+- robots.txt + sitemap.xml eklendi.
+- Kalan: alan adı DNS'i Natro'da → DMARC/SPF ve Cloudflare kalkanı yok; Cloudflare'e taşınması önerilir.
