@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /r/
+Disallow: /k/
+Sitemap: https://transferdefteri.net/sitemap.xml

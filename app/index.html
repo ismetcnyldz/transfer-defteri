@@ -401,6 +401,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="in"><label for="sUser2">Kullanıcı adı (girişte kullanacaksınız)</label><input id="sUser2" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="örn. yildizvip" required></div>
       <div class="in"><label for="sPass2">Şifre (en az 6 karakter)</label><input id="sPass2" type="password" autocomplete="new-password" minlength="6" required></div>
       <div class="in" style="position:absolute;left:-9999px" aria-hidden="true"><label for="sWeb2">Web</label><input id="sWeb2" tabindex="-1" autocomplete="off"></div>
+      <label class="note" style="display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="sAgree" required style="width:20px;height:20px;flex:none;margin-top:2px"><span style="text-align:left"><a href="/sozlesme/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Kullanıcı Sözleşmesi</a>'ni ve <a href="/gizlilik/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Gizlilik ve KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span></label>
       <div class="err" id="sErr2" hidden></div>
       <div class="okmsg" id="sOk2" hidden></div>
       <button class="pbtn" id="sBtn2" type="submit">Ücretsiz hesap aç (30 gün)</button>
@@ -1055,6 +1056,7 @@ $("signupForm").addEventListener("submit",async e=>{
   if(p.whatsapp.replace(/\D/g,"").length<10)return bad("WhatsApp numaranızı yazın.");
   if(p.username.length<3)return bad("Kullanıcı adı en az 3 karakter olmalı.");
   if(p.password.length<6)return bad("Şifre en az 6 karakter olmalı.");
+  if(!$("sAgree").checked)return bad("Devam etmek için sözleşmeyi onaylayın.");
   $("sBtn2").disabled=true;$("sBtn2").textContent="Hesabınız açılıyor…";
   const {data,error}=await sb.rpc("public_signup",{p});
   if(error){$("sBtn2").disabled=false;$("sBtn2").textContent="Ücretsiz hesap aç (30 gün)";return bad(errMsg(error));}
