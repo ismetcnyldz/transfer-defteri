@@ -4,6 +4,7 @@
 <style id="fb">html{display:none!important}</style><script>/* başka sitenin içine gömülmeyi engelle */if(self===top){var e=document.getElementById("fb");e.parentNode.removeChild(e);}else{top.location=self.location;}</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ppqfcasjawbbfohjnvjr.supabase.co; media-src 'self' blob: https://ppqfcasjawbbfohjnvjr.supabase.co; connect-src 'self' https://ppqfcasjawbbfohjnvjr.supabase.co wss://ppqfcasjawbbfohjnvjr.supabase.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1f2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +16,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="../places-data.js"></script>
 <style>
 :root{
@@ -401,7 +402,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="in"><label for="sContact2">Adınız soyadınız</label><input id="sContact2" autocomplete="name"></div>
       <div class="in"><label for="sPhone">WhatsApp numaranız</label><input id="sPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" required></div>
       <div class="in"><label for="sUser2">Kullanıcı adı (girişte kullanacaksınız)</label><input id="sUser2" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="örn. yildizvip" required></div>
-      <div class="in"><label for="sPass2">Şifre (en az 6 karakter)</label><input id="sPass2" type="password" autocomplete="new-password" minlength="6" required></div>
+      <div class="in"><label for="sPass2">Şifre (en az 8 karakter)</label><input id="sPass2" type="password" autocomplete="new-password" minlength="8" required></div>
       <div class="in" style="position:absolute;left:-9999px" aria-hidden="true"><label for="sWeb2">Web</label><input id="sWeb2" tabindex="-1" autocomplete="off"></div>
       <label class="note" style="display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="sAgree" required style="width:20px;height:20px;flex:none;margin-top:2px"><span style="text-align:left"><a href="/sozlesme/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Kullanıcı Sözleşmesi</a>'ni ve <a href="/gizlilik/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Gizlilik ve KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span></label>
       <div class="err" id="sErr2" hidden></div>
@@ -838,7 +839,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <small style="color:var(--muted)">Bundan sonra girişte yeni kullanıcı adınızı yazarsınız. Şifreniz değişmez.</small>
       </div>
       <div id="passBox" hidden style="padding:0 14px 14px;display:grid;gap:8px">
-        <input id="newPass" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password" style="border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);font-size:16px">
+        <input id="newPass" type="password" placeholder="Yeni şifre (en az 8 karakter)" autocomplete="new-password" style="border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);font-size:16px">
         <button class="btn gold" id="newPassSave">Şifreyi güncelle</button>
         <div class="err" id="passErr" hidden></div>
       </div>
@@ -863,8 +864,8 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
   <form class="box" id="pwForm">
     <h2>Yeni şifrenizi belirleyin</h2>
     <p>Geçici şifreyle giriş yaptınız. Devam etmek için kendi şifrenizi oluşturun.</p>
-    <div class="in"><label for="pw1">Yeni şifre (en az 6 karakter)</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required></div>
-    <div class="in"><label for="pw2">Yeni şifre (tekrar)</label><input id="pw2" type="password" autocomplete="new-password" minlength="6" required></div>
+    <div class="in"><label for="pw1">Yeni şifre (en az 8 karakter)</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="in"><label for="pw2">Yeni şifre (tekrar)</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required></div>
     <div class="err" id="pwErr" hidden></div>
     <button class="pbtn" type="submit">Kaydet ve devam et</button>
   </form>
@@ -1057,7 +1058,7 @@ $("signupForm").addEventListener("submit",async e=>{
   if(p.company.length<2)return bad("Firma adını yazın.");
   if(p.whatsapp.replace(/\D/g,"").length<10)return bad("WhatsApp numaranızı yazın.");
   if(p.username.length<3)return bad("Kullanıcı adı en az 3 karakter olmalı.");
-  if(p.password.length<6)return bad("Şifre en az 6 karakter olmalı.");
+  if(p.password.length<8)return bad("Şifre en az 8 karakter olmalı.");
   if(!$("sAgree").checked)return bad("Devam etmek için sözleşmeyi onaylayın.");
   $("sBtn2").disabled=true;$("sBtn2").textContent="Hesabınız açılıyor…";
   const {data,error}=await sb.rpc("public_signup",{p});
@@ -1087,7 +1088,7 @@ $("newUserSave").addEventListener("click",async()=>{
   $("sEmail").textContent=data;toast("Kullanıcı adınız artık: "+data);
 });
 $("newPassSave").addEventListener("click",async()=>{
-  const p=$("newPass").value;if(p.length<6){$("passErr").textContent="En az 6 karakter.";$("passErr").hidden=false;return;}
+  const p=$("newPass").value;if(p.length<8){$("passErr").textContent="En az 8 karakter.";$("passErr").hidden=false;return;}
   const {error}=await sb.auth.updateUser({password:p});
   if(error){$("passErr").textContent=errMsg(error);$("passErr").hidden=false;}else{$("passErr").hidden=true;$("newPass").value="";$("passBox").hidden=true;toast("Şifre güncellendi");}
 });
@@ -1619,7 +1620,7 @@ $("wallLogout").addEventListener("click",async()=>{await sb.auth.signOut();locat
 $("wallCopyIban").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(access.iban);toast("IBAN kopyalandı");}catch(e){}});
 $("pwForm").addEventListener("submit",async e=>{
   e.preventDefault();const a=$("pw1").value,b=$("pw2").value;$("pwErr").hidden=true;
-  if(a.length<6){$("pwErr").textContent="En az 6 karakter.";$("pwErr").hidden=false;return;}
+  if(a.length<8){$("pwErr").textContent="En az 8 karakter.";$("pwErr").hidden=false;return;}
   if(a!==b){$("pwErr").textContent="Şifreler aynı değil.";$("pwErr").hidden=false;return;}
   const {error}=await sb.auth.updateUser({password:a,data:{must_change:false}});
   if(error){$("pwErr").textContent=errMsg(error);$("pwErr").hidden=false;return;}

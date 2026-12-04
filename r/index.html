@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ppqfcasjawbbfohjnvjr.supabase.co; media-src 'self' blob: https://ppqfcasjawbbfohjnvjr.supabase.co; connect-src 'self' https://ppqfcasjawbbfohjnvjr.supabase.co wss://ppqfcasjawbbfohjnvjr.supabase.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1f2a">
 <title>Transfer Booking</title>
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="../places-data.js"></script>
 <style>
 :root{--bg:#f6f4ef;--surface:#fff;--surface2:#eeebe3;--line:#d9d4c8;--fg:#1b1f2a;--muted:#4a4f5c;--accent:#9a7417;--accent-fg:#fff;--accent-soft:#f3e8c9;--ok:#1f7a4d;--ok-soft:#dcefe3;--bad:#b3261e;--r:14px;--shadow:0 6px 24px rgba(27,31,42,.08)}
