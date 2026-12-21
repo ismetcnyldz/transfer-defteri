@@ -47,7 +47,7 @@ begin
     select jsonb_build_object('id', b.id, 'leg', 'arr', 'date', b.date, 'time', to_char(b.time,'HH24:MI'), 'flight', b.flight,
       'name', trim(coalesce(b.first_name,'')||' '||coalesce(b.last_name,'')), 'phone', b.phone, 'lang', b.language,
       'adults', b.adults, 'children', b.children, 'infants', b.infants, 'baby_seat', b.baby_seat, 'booster', b.booster, 'luggage', b.luggage,
-      'from', coalesce(nullif(b.from_place,''),'Havalimanı'), 'to', trim(both ', ' from coalesce(b.hotel,'')||', '||coalesce(b.area,'')),
+      'from', coalesce(nullif(b.from_place,''),'Havalimanı'), 'to', coalesce(nullif(trim(both ', ' from coalesce(b.hotel,'')||', '||coalesce(b.area,'')),''), nullif(b.to_place,''), '-'),
       'hotel', b.hotel, 'area', b.area, 'note', b.note, 'customer_note', b.customer_note, 'vehicle', b.vehicle, 'plate', b.plate,
       'collect', case when b.bill_to = 'customer' and not coalesce(b.received,false) and coalesce(b.receive_amount,0) > 0 then b.receive_amount end,
       'collect_cur', b.receive_cur, 'state', b.trip_state, 'status', b.status) j
@@ -58,7 +58,7 @@ begin
     select jsonb_build_object('id', b.id, 'leg', 'ret', 'date', b.return_date, 'time', to_char(b.return_time,'HH24:MI'), 'flight', b.return_flight,
       'name', trim(coalesce(b.first_name,'')||' '||coalesce(b.last_name,'')), 'phone', b.phone, 'lang', b.language,
       'adults', b.adults, 'children', b.children, 'infants', b.infants, 'baby_seat', b.baby_seat, 'booster', b.booster, 'luggage', b.luggage,
-      'from', trim(both ', ' from coalesce(b.hotel,'')||', '||coalesce(b.area,'')), 'to', coalesce(nullif(b.from_place,''),'Havalimanı'),
+      'from', coalesce(nullif(trim(both ', ' from coalesce(b.hotel,'')||', '||coalesce(b.area,'')),''), nullif(b.to_place,''), '-'), 'to', coalesce(nullif(b.from_place,''),'Havalimanı'),
       'hotel', b.hotel, 'area', b.area, 'note', b.note, 'customer_note', b.customer_note, 'vehicle', b.vehicle, 'plate', b.plate,
       'collect', case when b.bill_to = 'customer' and not coalesce(b.ret_received,false) and coalesce(b.ret_receive_amount,0) > 0 then b.ret_receive_amount end,
       'collect_cur', coalesce(b.ret_receive_cur, b.receive_cur), 'state', b.ret_trip_state, 'status', b.status) j
