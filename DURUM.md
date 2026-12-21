@@ -79,3 +79,4 @@ Bu dosya yeni bir Claude sohbetinde kaldığımız yerden devam etmek için öze
 - iyzico panelinde bildirim adresi: https://ppqfcasjawbbfohjnvjr.supabase.co/functions/v1/billing?a=webhook
 - Ödeme sayfası: /odeme/?plan=monthly|yearly, kart güncelleme /odeme/?mode=card. Ayarlar → Hesap altında abonelik kutusu; süre dolunca duvarda "Kartla abone ol".
 - CANLIYA GEÇERKEN: SUBS_ON=true; sozlesme/index.html "3. Deneme süresi ve ücret" maddesindeki "havale/EFT… otomatik çekim yapılmaz" cümleleri kartla otomatik yenilemeyi anlatacak şekilde güncellenmeli; iyzico canlı başvurusu.
+- Bilet görseli: onaylı rezervasyonda iletişim çubuğunda "Bilet görseli" → müşterinin dilinde (tr/en/de/ru) PNG onay kartı (firma adı, plaka, yolcu, tarih, uçuş, nereden/nereye, kişi, araç, şoför, dönüş, ücret [acente ödüyorsa gizli], rez. no, iletişim). Telefonda Paylaş → WhatsApp; masaüstünde indir + WhatsApp aç.
