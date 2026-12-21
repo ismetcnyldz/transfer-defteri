@@ -57,6 +57,17 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .logo .mark{width:48px;height:48px;border-radius:14px;background:#1b1f2a;display:grid;place-items:center;color:#e0b860;font-weight:800;font-size:24px}
 .logo h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 .logo small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.kindpick{display:grid;gap:8px;border:0;padding:0;margin:0}
+.kindpick legend{font-weight:700;font-size:15px;margin:0 0 8px;padding:0}
+.kindpick label{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer;text-align:left;background:var(--bg)}
+.kindpick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.kindpick input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--accent)}
+.kindpick b{display:block;font-size:16px}
+.kindpick small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.kindseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 12px}
+.kindseg button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;padding:11px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-weight:700;text-align:left;line-height:1.25}
+.kindseg button small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.kindseg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .card-f{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;box-shadow:var(--shadow)}
 .in{display:grid;gap:4px}
 .in label{font-size:12px;color:var(--muted);font-weight:600}
@@ -398,7 +409,11 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <button class="sbtn" id="lForgot" type="button">Şifremi unuttum</button>
     </form>
     <form class="card-f" id="signupForm" hidden>
-      <div class="in"><label for="sCompany">Firma adı</label><input id="sCompany" autocomplete="organization" placeholder="Örn. Yıldız VIP Transfer" required></div>
+      <fieldset class="kindpick"><legend>Nasıl çalışıyorsunuz?</legend>
+        <label><input type="radio" name="sKind" value="solo"><span><b>Kendi aracımla çalışıyorum</b><small>İşleri kendim yapıyorum. Sade ekran: rezervasyon, müşteri linki, kasa.</small></span></label>
+        <label><input type="radio" name="sKind" value="firma"><span><b>Firma / acente</b><small>Şoförlerim, araçlarım ya da acentelerim var. Şoför atama, acente linki, iş paylaşımı açılır.</small></span></label>
+      </fieldset>
+      <div class="in"><label for="sCompany" id="sCompanyLbl">Firma adı</label><input id="sCompany" autocomplete="organization" placeholder="Örn. Yıldız VIP Transfer" required></div>
       <div class="in"><label for="sContact2">Adınız soyadınız</label><input id="sContact2" autocomplete="name"></div>
       <div class="in"><label for="sPhone">WhatsApp numaranız</label><input id="sPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" required></div>
       <div class="in"><label for="sUser2">Kullanıcı adı (girişte kullanacaksınız)</label><input id="sUser2" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="örn. yildizvip" required></div>
@@ -525,7 +540,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="f"><label for="fFrom">Nereden</label><input id="fFrom" placeholder="Havalimanı, otel, ilçe…" autocomplete="off"></div>
         <div class="f"><label for="fTo">Nereye</label><input id="fTo" placeholder="Havalimanı, otel, ilçe…" autocomplete="off"></div>
       </div>
-      <div class="f"><label for="fDriver">Şoför</label><div class="inline"><select id="fDriver"></select><a class="btn sm" id="drvSend" target="_blank" rel="noopener" hidden>Şoföre gönder</a></div></div>
+      <div class="f" id="fDriverWrap"><label for="fDriver">Şoför</label><div class="inline"><select id="fDriver"></select><a class="btn sm" id="drvSend" target="_blank" rel="noopener" hidden>Şoföre gönder</a></div></div>
       <div class="row2"><div class="f"><label for="fVehicle">Araç (isteğe bağlı)</label><input id="fVehicle" placeholder="Vito, Sprinter…"></div><div class="f"><label for="fPlate">Plaka</label><input id="fPlate" list="plateList" placeholder="07 ABC 123" autocapitalize="characters" autocomplete="off" spellcheck="false"><datalist id="plateList"></datalist></div></div>
       <div class="ubox" id="uBox" hidden><div class="ubox-h"><b>U-ETDS bildirimi</b><span class="chip" id="uState"></span></div><div id="uMiss"></div><div class="btnrow" style="padding:8px 0 0"><button type="button" class="btn sm" id="uSend">U-ETDS'ye bildir</button></div></div>
     </fieldset>
@@ -633,7 +648,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="tog"><span><svg class="i" viewBox="0 0 24 24" style="vertical-align:-3px;margin-right:6px;color:var(--c-blue)"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6M8 13h8M8 17h5"/></svg>Rezervasyon formu linki</span><button class="sw" id="lkForm" role="switch" aria-checked="true" aria-label="Rezervasyon formu linki"></button></div>
       <div class="tog" id="lkMeetRow"><span><svg class="i" viewBox="0 0 24 24" style="vertical-align:-3px;margin-right:6px;color:var(--c-orange)"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Karşılama sayfası<br><small style="color:var(--muted);font-weight:600">İngilizce/Almanca yazı + görsel + video</small></span><button class="sw" id="lkMeet" role="switch" aria-checked="true" aria-label="Karşılama sayfası"></button></div>
       <div class="hint" id="lkMeetNone" hidden style="padding:4px 14px 12px">Karşılama sayfanız henüz yok. Ayarlar → Havalimanı karşılama bölümünden yazı, görsel ve video ekleyin.</div>
-      <div class="f"><label for="lkAgent">Acenta / otel için ayrı link (isteğe bağlı)</label><input id="lkAgent" placeholder="örn. Sunny Tours"></div>
+      <div class="f" id="lkAgentWrap"><label for="lkAgent">Acenta / otel için ayrı link (isteğe bağlı)</label><input id="lkAgent" placeholder="örn. Sunny Tours"></div>
       <div class="hint" style="padding:0 14px 10px">Ad yazarsanız link o acentaya özel olur; gelen rezervasyonda acentanın adı görünür.</div>
       <div class="btnrow"><a class="btn sm" id="lkMeetOpen" target="_blank" rel="noopener">Karşılama sayfasını gör</a></div>
     </fieldset>
@@ -765,6 +780,8 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
     <div class="linkbox" id="setPlacesBox" hidden><b>Oteller &amp; Yerler</b><div class="acts"><button class="btn" id="setPlaces">Otel listesini yönet</button></div></div>
     <fieldset>
       <div class="sec-t">Firma</div>
+      <div class="hint" style="padding:8px 14px 0">Çalışma şekli</div>
+      <div class="kindseg" role="group" aria-label="Çalışma şekli"><button type="button" data-kind="solo" aria-pressed="false">Kendi aracımla<small>Sade ekran</small></button><button type="button" data-kind="firma" aria-pressed="false">Firma / acente<small>Şoför, acente, iş paylaşımı</small></button></div>
       <div class="f"><label for="sName">Firma adı (müşteri formunda görünür)</label><input id="sName"></div>
       <div class="f"><label for="sWa">WhatsApp numaranız (müşteri formunda "bize yazın" düğmesi)</label><input id="sWa" type="tel" placeholder="+90 5xx xxx xx xx"></div>
       <div class="f"><label for="sPlate">Araç plakası (üstte rozet olarak görünür)</label><input id="sPlate" placeholder="07 ABC 123" autocapitalize="characters" autocomplete="off"></div>
@@ -786,7 +803,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="f"><label>Video</label><div class="inline" style="flex-wrap:wrap"><span id="mtVideoName" class="hint" style="padding:0"></span><label class="btn sm" style="cursor:pointer">Video seç<input type="file" id="mtVideo" accept="video/*" hidden></label><button type="button" class="btn sm" id="mtVideoDel" hidden>Kaldır</button></div></div>
       <div class="btnrow"><button type="button" class="btn gold" id="mtSave">Karşılama bilgisini kaydet</button><a class="btn sm" id="mtOpen" target="_blank" rel="noopener">Sayfayı gör</a><span class="err" id="mtErr" hidden></span></div>
     </fieldset>
-    <fieldset>
+    <fieldset id="drvSet">
       <div class="sec-t">Şoförler</div>
       <div class="hint" style="padding:6px 14px 0">Rezervasyona şoför seçip işi tek dokunuşla şoförün WhatsApp'ına gönderirsiniz. Kayıtlı bir şoförün bilgisini değiştirmek için aynı adla tekrar ekleyin.</div>
       <div id="drvList" style="padding:6px 14px"></div>
@@ -844,7 +861,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.4</div>
+    <div class="note">Transfer Defteri · sürüm 2.5</div>
   </div>
 </div>
 
@@ -1047,6 +1064,7 @@ $("loginForm").addEventListener("submit",async e=>{
   if(error){$("lErr").textContent=errMsg(error);$("lErr").hidden=false;}
 });
 function showAuthTab(signup){$("loginForm").hidden=signup;$("signupForm").hidden=!signup;$("tabLogin").setAttribute("aria-selected",signup?"false":"true");$("tabSignup").setAttribute("aria-selected",signup?"true":"false");}
+document.querySelectorAll('input[name="sKind"]').forEach(r=>r.addEventListener("change",()=>{const solo=r.value==="solo"&&r.checked;$("sCompanyLbl").textContent=solo?"Adınız ya da işletme adınız (müşteri formunda görünür)":"Firma adı";$("sCompany").placeholder=solo?"Örn. Ahmet Yılmaz VIP":"Örn. Yıldız VIP Transfer";}));
 $("tabLogin").addEventListener("click",()=>showAuthTab(false));
 $("tabSignup").addEventListener("click",()=>showAuthTab(true));
 if(location.hash==="#kayit"){showAuthTab(true);}
@@ -1055,7 +1073,10 @@ $("signupForm").addEventListener("submit",async e=>{
   if($("sWeb2").value)return; /* bot tuzağı */
   const p={company:$("sCompany").value.trim(),contact:$("sContact2").value.trim(),whatsapp:$("sPhone").value.trim(),username:$("sUser2").value.trim(),password:$("sPass2").value};
   const bad=m=>{$("sErr2").textContent=m;$("sErr2").hidden=false;};
-  if(p.company.length<2)return bad("Firma adını yazın.");
+  const kindEl=document.querySelector('input[name="sKind"]:checked');
+  if(!kindEl)return bad("Nasıl çalıştığınızı seçin: kendi aracınızla mı, firma / acente olarak mı?");
+  try{localStorage.setItem("td_kind_pending",kindEl.value);}catch(e){}
+  if(p.company.length<2)return bad(kindEl.value==="solo"?"Adınızı ya da işletme adınızı yazın.":"Firma adını yazın.");
   if(p.whatsapp.replace(/\D/g,"").length<10)return bad("WhatsApp numaranızı yazın.");
   if(p.username.length<3)return bad("Kullanıcı adı en az 3 karakter olmalı.");
   if(p.password.length<8)return bad("Şifre en az 8 karakter olmalı.");
@@ -1123,10 +1144,13 @@ async function loadAll(){
   if(e1||e2){$("loadNote").textContent="Veriler yüklenemedi: "+errMsg(e1||e2);return;}
   company=co;settings=st||{};bookings=(bk||[]).map(fromDb);userPlaces=pl||[];
   try{seenLink=JSON.parse(localStorage.getItem("td_seen")||"{}");}catch(e){}
+  let pend=null;try{pend=localStorage.getItem("td_kind_pending");}catch(e){}
+  if(pend&&(pend==="solo"||pend==="firma")){try{localStorage.removeItem("td_kind_pending");}catch(e){}
+    if(company.kind!==pend){const {error:ke}=await sb.from("companies").update({kind:pend}).eq("id",company.id);if(!ke)company.kind=pend;}}
   setCoName();
   renderPlate();
   const {data:acc}=await sb.rpc("my_access");access=acc||{};
-  await loadUacc();if(uacc)render();
+  await loadUacc();applyKind();if(uacc)render();
   $("btnAdmin").hidden=!access.is_admin;
   if(access.is_admin)setTimeout(checkNewFirms,2500);
   $("btnPlaces").hidden=true;
@@ -1603,6 +1627,19 @@ function renderPlaces(){
 
 /* ---------- plaka, duvar, şifre ---------- */
 function renderPlate(){$("plateBadge").hidden=true;if(company)setCoName();}
+const isSolo=()=>!!(company&&company.kind==="solo");
+function applyKind(){const solo=isSolo();
+  document.querySelectorAll(".kindseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===(solo?"solo":"firma"))));
+  const needDrv=!solo||uOn(); /* tek araçlı çalışan U-ETDS açtıysa kendi bilgisini şoför olarak girer */
+  $("drvSet").hidden=!needDrv;$("fDriverWrap").hidden=!needDrv;
+  $("btnJobs").hidden=solo;$("lkAgentWrap").hidden=solo;
+  const t=$("drvSet").querySelector(".sec-t");if(t)t.textContent=solo?"Şoför bilgileriniz (U-ETDS için)":"Şoförler";
+}
+document.querySelectorAll(".kindseg button").forEach(b=>b.addEventListener("click",async()=>{const k=b.dataset.kind;if(!company||company.kind===k)return;
+  const prev=company.kind;company.kind=k;applyKind();
+  const {error}=await sb.from("companies").update({kind:k}).eq("id",company.id);
+  if(error){company.kind=prev;applyKind();toast("Kaydedilemedi: "+errMsg(error));return;}
+  toast(k==="solo"?"Sade ekrana geçildi":"Firma / acente ekranına geçildi");render();}));
 function setCoName(){const p=(company.plate||"").trim().toUpperCase();$("coName").innerHTML=`<span class="nm">${esc(company.name||"Transfer Defteri")}</span>`+(p?`<small class="pl"><span class="plate"><span class="tr">TR</span><span class="no">${esc(p)}</span></span></small>`:"<small>TRANSFER DEFTERİ</small>");}
 function fmtTL(v){return Number(v||0).toLocaleString("tr-TR")+" TL";}
 function showWall(){
@@ -2065,10 +2102,10 @@ $("uSave").addEventListener("click",async()=>{const e=$("uErr");e.hidden=true;
   if(p.enabled&&!p.ws_user){e.textContent="Web servis kullanıcı adını yazın.";e.hidden=false;return;}
   if(p.enabled&&!p.ws_pass&&!(uacc&&uacc.has_pass)){e.textContent="Web servis şifresini yazın.";e.hidden=false;return;}
   const {error}=await sb.rpc("uetds_save",{p});if(error){e.textContent="Kaydedilemedi: "+errMsg(error);e.hidden=false;return;}
-  await loadUacc();fillU();render();toast(p.enabled?"U-ETDS ayarları kaydedildi":"U-ETDS bildirimi kapatıldı");});
+  await loadUacc();fillU();applyKind();render();toast(p.enabled?"U-ETDS ayarları kaydedildi":"U-ETDS bildirimi kapatıldı");});
 
 /* ---------- settings ---------- */
-function openSettings(){renderDrvList();fillU();
+function openSettings(){renderDrvList();fillU();applyKind();
   $("setSheet").hidden=false;document.body.style.overflow="hidden";fillMeeting();
   $("custLink").textContent=custLink();
   $("waLink").href="https://wa.me/?text="+encodeURIComponent("Transfer rezervasyon formu: "+custLink());

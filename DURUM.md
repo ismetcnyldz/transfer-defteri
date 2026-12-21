@@ -63,3 +63,7 @@ Bu dosya yeni bir Claude sohbetinde kaldığımız yerden devam etmek için öze
 - Kalan: alan adı DNS'i Natro'da → DMARC/SPF ve Cloudflare kalkanı yok; Cloudflare'e taşınması önerilir.
 - DNS artık Cloudflare'de (4 Aralık 2026): NS albert/clarissa.ns.cloudflare.com, kayıtlar turuncu bulut (proxy), SSL Full, HTTPS zorunlu, TLS ≥1.2, HSTS, güvenlik başlıkları (Transform Rule), SPF "-all", DMARC p=reject. Natro'da transfer kilidi açık (Transfer Edilemez). Search Console'da URL ön eki mülkü doğrulandı, sitemap gönderildi.
 - Supabase: standart kayıt (auth signup) KAPALI — hesaplar yalnızca public_signup / admin_create_company ile açılır. Şifre alt sınırı 8. 014_danisman.sql uygulandı.
+
+## 21 Aralık 2026 — Hesap türü
+- companies.kind: solo (kendi aracıyla) / firma (varsayılan). 015_kind.sql canlıda.
+- Üyelikte "Nasıl çalışıyorsunuz?" seçimi; Ayarlar → Firma üstünde geçiş. Solo: şoför bölümü/seçimi, günün işlerini paylaş, acente linki gizli (U-ETDS açıksa şoför bilgisi bölümü görünür).
