@@ -574,6 +574,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="f"><label for="fRecv">Alınacak ödeme</label><div class="inline"><input id="fRecv" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"><select id="fRecvCur"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select></div></div>
         <div class="f"><label for="fPay">Ödenecek ödeme</label><div class="inline"><input id="fPay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"><select id="fPayCur"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select></div></div>
       </div>
+      <div class="hint" id="prHint" hidden style="padding:6px 14px 0;color:var(--ok)"></div>
       <div class="f"><label for="fPayTo">Kime ödenecek (şoför, acenta…)</label><input id="fPayTo" list="payToList" placeholder="isteğe bağlı" autocomplete="off"><datalist id="payToList"></datalist></div>
       <div class="tog"><span>Ödeme alındı</span><button class="sw" id="fReceived" role="switch" aria-checked="false" aria-label="Ödeme alındı"></button></div>
       <div class="tog"><span>Ödeme yapıldı</span><button class="sw" id="fPaid" role="switch" aria-checked="false" aria-label="Ödeme yapıldı"></button></div>
@@ -847,6 +848,14 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="row2"><div class="f"><label for="drvDoc">TC kimlik no (U-ETDS için)</label><input id="drvDoc" inputmode="numeric" autocomplete="off" placeholder="isteğe bağlı"></div><div class="f"><label for="drvSex">Cinsiyet</label><select id="drvSex"><option value="E">Erkek</option><option value="K">Kadın</option></select></div></div>
       <div class="btnrow"><button type="button" class="btn" id="drvAdd">Şoför ekle</button></div>
     </fieldset>
+    <fieldset id="prSet">
+      <div class="sec-t">Fiyat listesi</div>
+      <div class="hint" style="padding:6px 14px 0">Bölge ve araç tipine göre tek yön fiyatınızı girin. Rezervasyonda bölge ve araç seçilince fiyat kendiliğinden yazılır; dönüşlü işte dönüş fiyatı da gelir. Araç boş bırakılırsa o bölgedeki her araç için geçerli olur.</div>
+      <div id="prList" style="padding:6px 14px"></div>
+      <div class="row2"><div class="f"><label for="prArea">Bölge</label><input id="prArea" placeholder="Belek" autocomplete="off"></div><div class="f"><label for="prVeh">Araç tipi</label><input id="prVeh" list="vehList" placeholder="Vito (boş: hepsi)" autocomplete="off"><datalist id="vehList"><option value="Binek"><option value="Vito"><option value="Sprinter"><option value="Minibüs"><option value="Midibüs"><option value="Otobüs"></datalist></div></div>
+      <div class="f"><label for="prPrice">Tek yön fiyat</label><div class="inline"><input id="prPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="40"><select id="prCur"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select></div></div>
+      <div class="btnrow"><button type="button" class="btn" id="prAdd">Fiyat ekle</button></div>
+    </fieldset>
     <fieldset id="agSet">
       <div class="sec-t">Acenteler</div>
       <div class="hint" style="padding:6px 14px 0">İş gönderen acente ve otelleri ekleyin; cari ekstrelerini tek dokunuşla WhatsApp'larına gönderirsiniz. Değiştirmek için aynı adla tekrar ekleyin.</div>
@@ -905,7 +914,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.10</div>
+    <div class="note">Transfer Defteri · sürüm 2.11</div>
   </div>
 </div>
 
@@ -1078,7 +1087,7 @@ const IC={
 const ic=(n,cls)=>`<svg class="i${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 /* bölüm başlıklarına renkli ikon */
 const SEC_3D={land:"gelis",takeoff:"donus",users:"yolcu",idcard:"yolcu",wallet:"tahsilat",coins:"tahsilat",bell:"hatirlatma",send:"link",msg:"onay",ledger:"kasa",pin:"karsilama",trash:"sil",settings:"ayar",building:"arac",route:"arac"};
-const SEC_IC=[[/^Geliş/,"land","--c-blue"],[/^Dönüş ödemesi/,"coins","--c-violet"],[/^Dönüş/,"takeoff","--c-violet"],[/^Yolcu isimleri/,"idcard","--c-teal"],[/^Yolcu/,"users","--c-teal"],[/^Güzergah/,"route","--c-orange"],[/^Ödeme/,"wallet","--c-green"],[/^Durum/,"bell","--c-amber"],[/^Fotoğraf/,"camera","--c-blue"],[/^Neler gönderilsin/,"send","--c-green"],[/^Hazır mesaj/,"msg","--c-teal"],[/^Gelir/,"ledger","--c-orange"],[/^Eski kayıt/,"broom","--c-violet"],[/^Firma/,"building","--c-blue"],[/^Havalimanı karşılama/,"pin","--c-orange"],[/^Silinenler/,"trash","--c-violet"],[/^Acenteler/,"building","--c-orange"],[/^U-ETDS/,"idcard","--c-teal"],[/^Görünüm/,"palette","--c-teal"],[/^Bildirim/,"bell","--c-amber"],[/^Hesap/,"key","--c-blue"],[/^Platform/,"settings","--c-violet"],[/^Giriş/,"key","--c-blue"],[/^Üyelik/,"crown","--c-amber"]];
+const SEC_IC=[[/^Geliş/,"land","--c-blue"],[/^Dönüş ödemesi/,"coins","--c-violet"],[/^Dönüş/,"takeoff","--c-violet"],[/^Yolcu isimleri/,"idcard","--c-teal"],[/^Yolcu/,"users","--c-teal"],[/^Güzergah/,"route","--c-orange"],[/^Ödeme/,"wallet","--c-green"],[/^Durum/,"bell","--c-amber"],[/^Fotoğraf/,"camera","--c-blue"],[/^Neler gönderilsin/,"send","--c-green"],[/^Hazır mesaj/,"msg","--c-teal"],[/^Gelir/,"ledger","--c-orange"],[/^Eski kayıt/,"broom","--c-violet"],[/^Firma/,"building","--c-blue"],[/^Havalimanı karşılama/,"pin","--c-orange"],[/^Silinenler/,"trash","--c-violet"],[/^Acenteler/,"building","--c-orange"],[/^Fiyat listesi/,"coins","--c-green"],[/^U-ETDS/,"idcard","--c-teal"],[/^Görünüm/,"palette","--c-teal"],[/^Bildirim/,"bell","--c-amber"],[/^Hesap/,"key","--c-blue"],[/^Platform/,"settings","--c-violet"],[/^Giriş/,"key","--c-blue"],[/^Üyelik/,"crown","--c-amber"]];
 function decorateSections(root){(root||document).querySelectorAll(".sec-t:not(.has-ic)").forEach(el=>{const t=el.textContent.trim();const m=SEC_IC.find(([re])=>re.test(t));if(!m)return;el.classList.add("has-ic");el.insertAdjacentHTML("afterbegin",SEC_3D[m[1]]?`<img class="sic3" src="ic3d/${SEC_3D[m[1]]}.webp" alt="" width="30" height="30">`:`<span class="sic" style="--sc:var(${m[2]})">${ic(m[1])}</span>`);});}
 decorateSections();
 const SYM={EUR:"€",USD:"$",GBP:"£",TRY:"₺"};
@@ -1455,7 +1464,7 @@ function openSheet(b){
   $("fHotel").value=b?.hotel||"";$("fArea").value=b?.area||"";$("hotelHint").hidden=true;
   $("fFrom").value=b?.from||"Antalya Havalimanı (AYT) – Dış Hatlar T1";$("fTo").value=b?.to||"Otel";
   $("fVehicle").value=b?.vehicle||"";$("fPlate").value=b?.plate||"";fillPlates();fillDrivers(b?.driverName||"",b?.driverPhone||"");updTrack();
-  $("fRecv").value=b?.receiveAmount||"";$("fRecvCur").value=b?.receiveCur||"EUR";$("fPay").value=b?.payAmount||"";$("fPayCur").value=b?.payCur||"EUR";$("fPayTo").value=b?.payTo||"";$("fAgent").value=b?.agent||"";sw("fBillAgent",b?.billTo==="agent");fillCariLists();updBill();
+  $("fRecv").value=b?.receiveAmount||"";$("fRecvCur").value=b?.receiveCur||"EUR";$("fPay").value=b?.payAmount||"";$("fPayCur").value=b?.payCur||"EUR";$("fPayTo").value=b?.payTo||"";$("fRecv").dataset.auto="0";$("fRRecv").dataset.auto="0";if($("prHint"))$("prHint").hidden=true;setTimeout(applyPrice,60);$("fAgent").value=b?.agent||"";sw("fBillAgent",b?.billTo==="agent");fillCariLists();updBill();
   $("fRRecv").value=b?.retReceiveAmount||"";$("fRRecvCur").value=b?.retReceiveCur||b?.receiveCur||"EUR";$("fRPay").value=b?.retPayAmount||"";$("fRPayCur").value=b?.retPayCur||b?.payCur||"EUR";
   sw("fRReceived",!!b?.retReceived);sw("fRPaid",!!b?.retPaid);syncRetPay();
   sw("fReceived",!!b?.received);sw("fPaid",!!b?.paid);
@@ -2204,6 +2213,31 @@ $("mtSave").addEventListener("click",async()=>{
   company=data;$("mtErr").hidden=true;toast("Karşılama bilgisi kaydedildi");
 });
 
+/* ---------- Fiyat listesi ---------- */
+const prices=()=>Array.isArray(settings&&settings.prices)?settings.prices:[];
+function renderPrList(){const l=prices().slice().sort((a,b)=>String(a.area).localeCompare(String(b.area),"tr")||String(a.vehicle||"").localeCompare(String(b.vehicle||""),"tr"));
+  $("prList").innerHTML=l.length?l.map(p=>`<div class="drvrow"><b>${esc(p.area)}${p.vehicle?" · "+esc(p.vehicle):""}</b><span style="color:var(--muted)">${esc(money(p.price,p.cur||"EUR"))}</span><button type="button" class="btn sm" data-k="${esc(nk(p.area)+"|"+nk(p.vehicle))}">Sil</button></div>`).join(""):'<div class="hint" style="padding:0">Henüz fiyat yok.</div>';
+  $("prList").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>savePrices(prices().filter(p=>nk(p.area)+"|"+nk(p.vehicle)!==b.dataset.k))));}
+async function savePrices(list){const {error}=await sb.from("settings").upsert({company_id:company.id,prices:list});if(error)return toast("Kaydedilemedi: "+errMsg(error));settings.prices=list;renderPrList();toast("Fiyat listesi kaydedildi");}
+$("prAdd").addEventListener("click",()=>{const a=$("prArea").value.trim(),v=$("prVeh").value.trim(),pr=+$("prPrice").value;
+  if(!a)return toast("Bölgeyi yazın");if(!(pr>0))return toast("Fiyatı yazın");
+  const l=prices().filter(p=>!(nk(p.area)===nk(a)&&nk(p.vehicle)===nk(v)));l.push({area:a,vehicle:v,price:pr,cur:$("prCur").value});
+  $("prArea").value="";$("prVeh").value="";$("prPrice").value="";savePrices(l);$("prArea").focus();});
+attachAC($("prArea"),"place");
+function priceFor(area,veh){const l=prices().filter(p=>nk(p.area)===nk(area));if(!l.length)return null;
+  return l.find(p=>p.vehicle&&nk(p.vehicle)===nk(veh))||l.find(p=>!p.vehicle)||(veh?null:l[0])||null;}
+function applyPrice(){if(!prices().length)return;const area=$("fArea").value.trim();if(!area)return;
+  const p=priceFor(area,$("fVehicle").value.trim());const hint=$("prHint");
+  if(!p){if(hint)hint.hidden=true;return;}
+  const canSet=id=>!$(id).value||$(id).dataset.auto==="1";
+  let did=false;
+  if(canSet("fRecv")){$("fRecv").value=p.price;$("fRecvCur").value=p.cur||"EUR";$("fRecv").dataset.auto="1";did=true;}
+  if($("fRDate").value&&canSet("fRRecv")){$("fRRecv").value=p.price;$("fRRecvCur").value=p.cur||"EUR";$("fRRecv").dataset.auto="1";did=true;}
+  if(hint){if(did){hint.textContent="Fiyat listesinden yazıldı: "+p.area+(p.vehicle?" · "+p.vehicle:"")+" = "+money(p.price,p.cur||"EUR");hint.hidden=false;}else hint.hidden=true;}}
+["fRecv","fRRecv"].forEach(id=>$(id).addEventListener("input",()=>{$(id).dataset.auto="0";}));
+["fArea","fVehicle","fHotel","fRDate"].forEach(id=>{$(id).addEventListener("change",()=>setTimeout(applyPrice,30));});
+$("fVehicle").addEventListener("input",()=>setTimeout(applyPrice,30));
+
 /* ---------- Cari & hakediş ---------- */
 const agents=()=>Array.isArray(settings&&settings.agents)?settings.agents:[];
 const nk=x=>String(x||"").trim().toLocaleLowerCase("tr");
@@ -2331,7 +2365,7 @@ $("uSave").addEventListener("click",async()=>{const e=$("uErr");e.hidden=true;
   await loadUacc();fillU();applyKind();render();toast(p.enabled?"U-ETDS ayarları kaydedildi":"U-ETDS bildirimi kapatıldı");});
 
 /* ---------- settings ---------- */
-function openSettings(){renderLogo();renderDrvList();renderAgList();fillU();applyKind();
+function openSettings(){renderLogo();renderPrList();renderDrvList();renderAgList();fillU();applyKind();
   $("setSheet").hidden=false;document.body.style.overflow="hidden";fillMeeting();
   $("custLink").textContent=custLink();
   $("waLink").href="https://wa.me/?text="+encodeURIComponent("Transfer rezervasyon formu: "+custLink());

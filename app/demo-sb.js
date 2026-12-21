@@ -28,7 +28,8 @@
       owner_email: null, address: "Antalya", website: null }],
     settings: [{ company_id: CID,
       drivers: [{ name: "Mehmet Yılmaz", phone: "05000000001" }, { name: "Ali Kaya", phone: "05000000002" }, { name: "Hasan Demir", phone: "05000000003" }],
-      agents: [{ name: "Sunny Tours", phone: "05000000010" }, { name: "Blue Holidays", phone: "05000000011" }] }],
+      agents: [{ name: "Sunny Tours", phone: "05000000010" }, { name: "Blue Holidays", phone: "05000000011" }],
+      prices: [{ area: "Belek", vehicle: "", price: 55, cur: "EUR" }, { area: "Belek", vehicle: "Mercedes Sprinter", price: 80, cur: "EUR" }, { area: "Lara", vehicle: "", price: 45, cur: "EUR" }, { area: "Konyaaltı", vehicle: "", price: 40, cur: "EUR" }, { area: "Kemer", vehicle: "", price: 2200, cur: "TRY" }, { area: "Side", vehicle: "", price: 70, cur: "EUR" }] }],
     places: [], report_days: [], uetds_accounts: [],
     ledger: [
       { id: uid(), company_id: CID, date: day(-1), kind: "expense", category: "Yakıt", amount: 2400, currency: "TRY", note: "Vito depo", created_at: now() },
