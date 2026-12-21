@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Abonelik – Transfer Defteri</title>
+<meta name="theme-color" content="#0d1b3e">
+<link rel="icon" href="/icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<style>
+:root{--ink:#0d1b3e;--sea:#0fb5c9;--sun:#ffb703;--mint:#22c58b;--text:#14213d;--muted:#51607a;--line:#dbe6ef;--sky:#f2f8fc;--bad:#d33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ink);color:#fff}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+header a{color:#fff;text-decoration:none;font-weight:700}
+.w{max-width:640px;margin:0 auto;padding:0 18px}
+main{background:#fff;border:1px solid var(--line);border-radius:16px;margin:22px auto 40px;padding:24px clamp(16px,4vw,32px)}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:0 0 6px;color:var(--ink)}
+.sub{color:var(--muted);margin:0 0 18px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.plan{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit}
+.plan b{display:block;font-size:24px;color:var(--ink)}
+.plan small{color:var(--muted)}
+.plan[aria-pressed="true"]{border-color:var(--sea);background:#eefbfd}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+.btn{display:block;width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:var(--mint);color:#06281b;font:800 17px/1 inherit;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--bad);font-weight:600;margin-top:12px}
+.note{background:var(--sky);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--muted);margin-top:16px}
+.note a{color:#0a7f8e}
+#iyzipay-checkout-form{margin-top:6px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="/app/">← Uygulamaya dön</a><span style="opacity:.8">Güvenli ödeme · iyzico</span></div></header>
+<div class="w"><main>
+  <div id="step1">
+    <h1 id="h">Kartla abone olun</h1>
+    <p class="sub" id="subT">Ücret her dönem kartınızdan otomatik çekilir. İstediğiniz zaman Ayarlar'dan iptal edersiniz.</p>
+    <div class="plans" id="plans" role="group" aria-label="Plan">
+      <button type="button" class="plan" data-plan="monthly" aria-pressed="true"><small>Aylık</small><b id="pm">250 TL</b><small>her ay</small></button>
+      <button type="button" class="plan" data-plan="yearly" aria-pressed="false"><small>Yıllık</small><b id="py">3000 TL</b><small>yılda bir</small></button>
+    </div>
+    <form id="f" novalidate>
+      <div class="row">
+        <div><label for="name">Ad soyad (fatura)</label><input id="name" autocomplete="name" required></div>
+        <div><label for="phone">Cep telefonu</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+      </div>
+      <label for="email">E-posta (makbuz buraya gelir)</label><input id="email" type="email" autocomplete="email" required>
+      <div class="row">
+        <div><label for="city">Şehir</label><input id="city" autocomplete="address-level1" value="Antalya" required></div>
+        <div><label for="identity">TC kimlik / vergi no</label><input id="identity" inputmode="numeric" autocomplete="off"><div class="hint">Fatura için; boş bırakabilirsiniz.</div></div>
+      </div>
+      <button class="btn" id="go" type="submit">Ödeme sayfasına geç</button>
+      <div class="err" id="err" hidden></div>
+    </form>
+    <div class="note">Kart bilgileriniz Transfer Defteri'ne gelmez; ödeme iyzico'nun güvenli sayfasında alınır. Abone olarak <a href="/kullanim/" target="_blank" rel="noopener">Kullanım Şartları</a>'nı ve <a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik Politikası</a>'nı kabul etmiş olursunuz.</div>
+  </div>
+  <div id="step2" hidden>
+    <h1 id="h2">Kart bilgileriniz</h1>
+    <p class="sub">Ödeme iyzico güvencesiyle alınır.</p>
+    <div id="iyzipay-checkout-form" class="responsive"></div>
+  </div>
+</main></div>
+<script>
+const SB_URL="https://ppqfcasjawbbfohjnvjr.supabase.co",SB_KEY="sb_publishable_1V60UInHZfyvFxSDU5hnjQ_F3cBFGCF";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);const mode=q.get("mode")==="card"?"card":"start";
+let plan=q.get("plan")==="yearly"?"yearly":"monthly";
+function setPlan(p){plan=p;document.querySelectorAll(".plan").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.plan===p)));}
+document.querySelectorAll(".plan").forEach(b=>b.addEventListener("click",()=>setPlan(b.dataset.plan)));setPlan(plan);
+function bad(m){$("err").textContent=m;$("err").hidden=false;$("go").disabled=false;$("go").textContent=mode==="card"?"Kartı güncelle":"Ödeme sayfasına geç";}
+function mount(html){
+  $("step1").hidden=true;$("step2").hidden=false;
+  const box=document.createElement("div");box.innerHTML=html;
+  // iyzico içeriğindeki betikleri çalıştır
+  box.querySelectorAll("script").forEach(old=>{const s=document.createElement("script");[...old.attributes].forEach(a=>s.setAttribute(a.name,a.value));s.text=old.textContent;document.body.appendChild(s);old.remove();});
+  [...box.childNodes].forEach(n=>document.body.appendChild(n));
+  scrollTo(0,0);
+}
+async function call(a,body){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.href="/app/";throw new Error("Oturum yok");}
+  const r=await fetch(SB_URL+"/functions/v1/billing?a="+a,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SB_KEY},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:"Sunucu yanıt vermedi"}));
+  if(!r.ok||j.error)throw new Error(j.error||("Hata "+r.status));
+  return j;
+}
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.href="/app/";return;}
+  try{
+    const [{data:co},{data:acc}]=await Promise.all([sb.from("companies").select("name,contact_name,owner_email,whatsapp,address").single(),sb.rpc("my_access")]);
+    if(acc){$("pm").textContent=Number(acc.price_monthly||250).toLocaleString("tr-TR")+" TL";$("py").textContent=Number(acc.price_yearly||3000).toLocaleString("tr-TR")+" TL";}
+    if(co){$("name").value=co.contact_name||"";$("email").value=co.owner_email||"";$("phone").value=co.whatsapp||"";}
+  }catch(e){}
+  if(mode==="card"){
+    $("h").textContent="Kartınızı güncelleyin";$("subT").textContent="Aboneliğiniz bu karttan devam eder. Doğrulama için 1 TL çekilip hemen iade edilir.";
+    $("plans").hidden=true;$("f").querySelectorAll("label,input,.row,.hint").forEach(x=>x.hidden=true);$("go").textContent="Kartı güncelle";
+  }
+})();
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();$("err").hidden=true;$("go").disabled=true;$("go").textContent="Hazırlanıyor…";
+  try{
+    if(mode==="card"){const j=await call("card");mount(j.content);return;}
+    const name=$("name").value.trim(),email=$("email").value.trim(),phone=$("phone").value.trim(),city=$("city").value.trim();
+    if(name.split(/\s+/).length<2)return bad("Ad ve soyadınızı yazın.");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad("Geçerli bir e-posta yazın.");
+    if(phone.replace(/\D/g,"").length<10)return bad("Cep telefonunuzu yazın.");
+    if(!city)return bad("Şehir yazın.");
+    const j=await call("start",{plan,name,email,phone,city,identity:$("identity").value});
+    mount(j.content);
+  }catch(err){bad(err.message||"Bir sorun oluştu, tekrar deneyin.");}
+});
+</script>
+</body>
+</html>

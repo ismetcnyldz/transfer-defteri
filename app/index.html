@@ -886,6 +886,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="kv"><span>Plan</span><b id="sPlan"></b></div>
         <div class="kv"><span>Bitiş tarihi</span><b id="sTrial"></b></div>
       </div>
+      <div id="subBox" style="padding:2px 14px 8px" hidden></div>
       <div style="padding:6px 14px 14px"><button class="btn" id="sUser">Kullanıcı adını değiştir</button> <button class="btn" id="sPass">Şifre değiştir</button> <button class="btn" id="sLogout">Çıkış yap</button></div>
       <div id="userBox" hidden style="padding:0 14px 14px;display:grid;gap:8px">
         <input id="newUser" placeholder="Yeni kullanıcı adı (en az 3 karakter)" autocapitalize="off" autocomplete="username" spellcheck="false" style="border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);font-size:16px">
@@ -899,7 +900,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.7</div>
+    <div class="note">Transfer Defteri · sürüm 2.8</div>
   </div>
 </div>
 
@@ -910,6 +911,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
     <p id="wallP">Kayıtlarınız güvende; yenileme yaptığınızda kaldığınız yerden devam edersiniz.</p>
     <div class="plans" id="wallPlans"></div>
     <div class="ibanbox" id="wallIban" hidden><small>Havale / EFT</small><b id="wallIbanNo"></b><span id="wallIbanName"></span><span class="note" style="margin:0;text-align:left">Açıklamaya kullanıcı adınızı yazın: <b id="wallUser"></b></span><button class="btn sm" id="wallCopyIban" type="button">IBAN'ı kopyala</button></div>
+    <div id="wallSub" hidden style="display:grid;gap:8px;margin:4px 0 10px"><a class="pbtn" href="../odeme/?plan=monthly" style="text-align:center;text-decoration:none">Kartla abone ol · Aylık</a><a class="sbtn" href="../odeme/?plan=yearly" style="text-align:center;text-decoration:none">Kartla abone ol · Yıllık</a></div>
     <a class="wa-btn" id="wallWa" target="_blank" rel="noopener" hidden>WhatsApp'tan yazın</a>
     <button class="sbtn" id="wallLogout" type="button">Çıkış yap</button>
   </div>
@@ -1016,6 +1018,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
 (function(){
 "use strict";
 const SUPABASE_URL="https://ppqfcasjawbbfohjnvjr.supabase.co";
+const SUBS_ON=false; /* iyzico abonelik: test bitince true yapılacak */
 const SUPABASE_KEY="sb_publishable_1V60UInHZfyvFxSDU5hnjQ_F3cBFGCF";
 const BASE=location.pathname.replace(/[^/]*$/,"");
 const ROOT=BASE.replace(/app\/$/,""); /* müşteri linkleri sitenin kökünde: /r/ ve /k/ */
@@ -1687,6 +1690,7 @@ function showWall(){
   $("wallT").textContent=sus?"Hesabınız askıya alındı":(access.plan==="trial"?"Deneme süreniz doldu":"Üyelik süreniz doldu");
   $("wallP").textContent=sus?"Devam etmek için bizimle iletişime geçin.":"Kayıtlarınız güvende; yenileme yapıldığında kaldığınız yerden devam edersiniz.";
   $("wallPlans").innerHTML=`<div><span>Aylık üyelik</span><b>${fmtTL(access.price_monthly)}</b></div><div><span>Yıllık üyelik</span><b>${fmtTL(access.price_yearly)}</b></div>`;
+  $("wallSub").hidden=!SUBS_ON||sus;
   if(access.iban){$("wallIban").hidden=false;$("wallIbanNo").textContent=access.iban;$("wallIbanName").textContent=access.iban_name||"";$("wallUser").textContent=access.username||session?.user?.email||"";}
   const d=digits(access.support_whatsapp);
   if(d){$("wallWa").hidden=false;$("wallWa").href="https://wa.me/"+d+"?text="+encodeURIComponent("Merhaba, Transfer Defteri üyeliğimi yenilemek istiyorum. Firma: "+(company.name||"")+" · Kullanıcı: "+(access.username||""));}
@@ -2235,7 +2239,21 @@ function openSettings(){renderDrvList();renderAgList();fillU();applyKind();
   $("sPlan").textContent=({trial:"Deneme",monthly:"Aylık",yearly:"Yıllık",lifetime:"Süresiz",cancelled:"İptal"})[company.plan]||company.plan;
   const endD=company.plan==="trial"?company.trial_ends_at:company.paid_until;
   $("sTrial").textContent=company.plan==="lifetime"?"-":(endD?new Date(endD).toLocaleDateString("tr-TR"):"-");
+  fillSub();
 }
+async function fillSub(){const box=$("subBox");if(!SUBS_ON||company.plan==="lifetime"||window.TD_DEMO){box.hidden=true;return;}
+  let s=null;try{const {data}=await sb.from("subscriptions").select("plan,status,period_end,last_error").maybeSingle();s=data;}catch(e){}
+  const d=x=>x?new Date(x).toLocaleDateString("tr-TR"):"-";const pl=x=>x==="yearly"?"Yıllık":"Aylık";let h="";
+  if(s&&s.status==="ACTIVE")h=`<div class="note" style="text-align:left;margin:4px 0">Kartla abonelik: <b>${pl(s.plan)}</b>, her dönem otomatik yenilenir.${s.period_end?" Sonraki çekim: "+d(s.period_end)+".":""}</div><div class="btnrow"><a class="btn sm" href="../odeme/?mode=card">Kartı güncelle</a><button type="button" class="btn sm warn" id="subCancel">Aboneliği iptal et</button></div>`;
+  else if(s&&s.status==="UNPAID")h=`<div class="err" style="margin:4px 0">Son ödeme alınamadı${s.last_error?": "+esc(s.last_error):""}. Kartınızı güncelleyin.</div><div class="btnrow"><a class="btn sm gold" href="../odeme/?mode=card">Kartı güncelle</a></div>`;
+  else{const can=s&&s.status==="CANCELED";h=(can?`<div class="note" style="text-align:left;margin:4px 0">Abonelik iptal edildi. ${d(company.paid_until)} tarihine kadar kullanabilirsiniz.</div>`:`<div class="hint" style="padding:0 0 6px">Kartla abone olun, her dönem otomatik yenilensin; uğraşmayın.</div>`)+`<div class="btnrow"><a class="btn sm gold" href="../odeme/?plan=monthly">Kartla abone ol · Aylık</a><a class="btn sm" href="../odeme/?plan=yearly">Yıllık</a></div>`;}
+  box.innerHTML=h;box.hidden=false;
+  const c=$("subCancel");if(c)c.addEventListener("click",async()=>{if(!window.confirm("Abonelik iptal edilsin mi? Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz."))return;
+    c.disabled=true;try{const {data:{session:ss}}=await sb.auth.getSession();const r=await fetch(SUPABASE_URL+"/functions/v1/billing?a=cancel",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ss.access_token,apikey:SUPABASE_KEY},body:"{}"});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||"Hata");toast("Abonelik iptal edildi");fillSub();}catch(e){c.disabled=false;toast("İptal edilemedi: "+e.message);}});
+}
+(function(){const q=new URLSearchParams(location.search);const a=q.get("abonelik"),k=q.get("kart");if(!a&&!k)return;
+  history.replaceState(null,"",location.pathname+location.hash);
+  setTimeout(()=>toast(a==="tamam"?"Aboneliğiniz başladı, teşekkürler!":a==="hata"?"Ödeme tamamlanamadı. Tekrar deneyebilirsiniz.":"Kartınız güncellendi"),1200);})();
 $("btnSettings").addEventListener("click",()=>{openSettings();$("setPlacesBox").hidden=true;});
 $("setPlaces").addEventListener("click",()=>{$("setSheet").hidden=true;openPlaces();});
 $("setClose").addEventListener("click",()=>{$("setSheet").hidden=true;document.body.style.overflow="";});

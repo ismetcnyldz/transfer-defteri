@@ -71,3 +71,11 @@ Bu dosya yeni bir Claude sohbetinde kaldığımız yerden devam etmek için öze
 - Firma hesaplarında "Cari & hakediş": acente alacak/borç (açık, bu ay, geçen ay), ekstre WhatsApp, toplu tahsil/ödendi; şoför hakedişi (Kime ödenecek boşsa atanmış şoföre sayılır), döküm WhatsApp. Rezervasyonda Acente/otel alanı ve "ücreti acente ödeyecek" anahtarı; Ayarlar → Acenteler.
 - Site özellik listesi güncellendi (şoföre iş, acente cari, hakediş, U-ETDS hazır, uçuş takibi, tek araç/firma) + SSS "Tek aracım var".
 - Demo: /app/?demo=1 → app/demo-sb.js tarayıcı içi sahte veri katmanı (sunucuya hiçbir şey gitmez); sitede "Demo'yu dene" düğmesi.
+
+## 21 Aralık 2026 — iyzico abonelik (hazır, KAPALI: app SUBS_ON=false)
+- 017_subscription.sql canlıda: subscriptions tablosu, payments.ext_ref, td.allow_billing bayrağı, sub_apply (yalnız service_role; aynı sipariş iki kez sayılmaz; denemede abone olanın kalan deneme günleri korunur). Geri alınan testle doğrulandı.
+- Edge Function "billing" yayında (Verify JWT kapalı; oturumu kod doğruluyor). İşlemler: setup (platform yöneticisi), start, callback, cardback, webhook, cancel, card, sync. Kaynak: supabase/functions/billing/index.ts
+- Gerekli Secrets (Supabase → Edge Functions → Secrets, kullanıcı girer): IYZICO_API_KEY, IYZICO_SECRET_KEY, IYZICO_BASE (sandbox: https://sandbox-api.iyzipay.com).
+- iyzico panelinde bildirim adresi: https://ppqfcasjawbbfohjnvjr.supabase.co/functions/v1/billing?a=webhook
+- Ödeme sayfası: /odeme/?plan=monthly|yearly, kart güncelleme /odeme/?mode=card. Ayarlar → Hesap altında abonelik kutusu; süre dolunca duvarda "Kartla abone ol".
+- CANLIYA GEÇERKEN: SUBS_ON=true; sozlesme/index.html "3. Deneme süresi ve ücret" maddesindeki "havale/EFT… otomatik çekim yapılmaz" cümleleri kartla otomatik yenilemeyi anlatacak şekilde güncellenmeli; iyzico canlı başvurusu.
