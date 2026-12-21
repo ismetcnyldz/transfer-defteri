@@ -57,6 +57,22 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .logo .mark{width:48px;height:48px;border-radius:14px;background:#1b1f2a;display:grid;place-items:center;color:#e0b860;font-weight:800;font-size:24px}
 .logo h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 .logo small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.homebtns{display:flex;gap:8px;flex:1 1 100%}
+.homebtns .jobsbtn{flex:1 1 0}
+.cariwrap{display:grid;gap:10px;margin:4px 0 40px}
+.cari{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
+.cari .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cari .top b{font-size:17px}
+.cari .sub{color:var(--muted);font-size:13px}
+.cari .amts{display:flex;flex-wrap:wrap;gap:6px}
+.amt{font-family:var(--font-num);font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}
+.amt.in{background:var(--ok-soft);color:var(--ok)}.amt.out{background:var(--warn-soft);color:var(--warn)}.amt.zero{background:var(--surface2);color:var(--muted)}
+.cline{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cline .d{font-family:var(--font-num);color:var(--muted);font-size:12px;white-space:nowrap}
+.cline .m{font-family:var(--font-num);font-weight:800;white-space:nowrap}
+.cline.done .m{color:var(--muted);text-decoration:line-through}
+.cdet h3{margin:6px 0 2px;font-size:18px}
+.cdet .lbl{font-weight:800;font-size:13px;color:var(--muted);margin:14px 0 2px}
 .kindpick{display:grid;gap:8px;border:0;padding:0;margin:0}
 .kindpick legend{font-weight:700;font-size:15px;margin:0 0 8px;padding:0}
 .kindpick label{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer;text-align:left;background:var(--bg)}
@@ -448,7 +464,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="stat" id="stNextWrap" hidden><img class="st3" src="ic3d/hatirlatma.webp" alt=""><div class="lbl">Sıradaki</div><div class="val" id="stNext">–</div></div>
     </div>
     <div class="tools">
-      <button type="button" class="jobsbtn" id="btnJobs"><img src="ic3d/link.webp" alt="" width="26" height="26">Günün işlerini paylaş</button>
+      <div class="homebtns" id="homeBtns"><button type="button" class="jobsbtn" id="btnJobs"><img src="ic3d/link.webp" alt="" width="26" height="26">Günün işleri</button><button type="button" class="jobsbtn" id="btnCari"><img src="ic3d/tahsilat.webp" alt="" width="26" height="26">Cari &amp; hakediş</button></div>
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="İsim, otel, telefon ara" autocomplete="off"></label>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="upcoming" aria-selected="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Yaklaşan</button>
@@ -547,11 +563,13 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
 
     <fieldset>
       <div class="sec-t" id="payTitle"><span id="payTitleT">Ödeme</span></div>
+      <div class="f" id="fAgentWrap"><label for="fAgent">Acente / otel (işi gönderen)</label><input id="fAgent" list="agentList" placeholder="isteğe bağlı" autocomplete="off"><datalist id="agentList"></datalist></div>
+      <div class="tog" id="fBillWrap" hidden><span>Ücreti acente ödeyecek (cariye yazılır)</span><button class="sw" id="fBillAgent" role="switch" aria-checked="false" aria-label="Ücreti acente ödeyecek"></button></div>
       <div class="row2">
         <div class="f"><label for="fRecv">Alınacak ödeme</label><div class="inline"><input id="fRecv" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"><select id="fRecvCur"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select></div></div>
         <div class="f"><label for="fPay">Ödenecek ödeme</label><div class="inline"><input id="fPay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"><select id="fPayCur"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select></div></div>
       </div>
-      <div class="f"><label for="fPayTo">Kime ödenecek (şoför, acenta…)</label><input id="fPayTo" placeholder="isteğe bağlı"></div>
+      <div class="f"><label for="fPayTo">Kime ödenecek (şoför, acenta…)</label><input id="fPayTo" list="payToList" placeholder="isteğe bağlı" autocomplete="off"><datalist id="payToList"></datalist></div>
       <div class="tog"><span>Ödeme alındı</span><button class="sw" id="fReceived" role="switch" aria-checked="false" aria-label="Ödeme alındı"></button></div>
       <div class="tog"><span>Ödeme yapıldı</span><button class="sw" id="fPaid" role="switch" aria-checked="false" aria-label="Ödeme yapıldı"></button></div>
       <div id="retPayBox" hidden>
@@ -745,6 +763,18 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
     <div class="btnrow" style="margin-bottom:40px"><a class="btn gold" id="jobsWa" target="_blank" rel="noopener" style="flex:1"><img src="ic3d/onay.webp" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:6px">WhatsApp'tan gönder</a><button type="button" class="btn" id="jobsCopy">Kopyala</button></div>
   </div>
 </div>
+<div id="cariSheet" class="sheet" hidden>
+  <div class="sheet-hdr"><div class="in gut">
+    <button class="lnk quiet" id="cariClose">Kapat</button>
+    <h2 id="cariH">Cari &amp; hakediş</h2>
+    <button class="lnk quiet" id="cariBack" hidden>Geri</button>
+  </div></div>
+  <div class="sheet-body gut">
+    <div class="segs" id="cariTab"><button type="button" data-t="agent" aria-pressed="true">Acenteler</button><button type="button" data-t="driver" aria-pressed="false">Şoför hakedişi</button></div>
+    <div class="segs" id="cariPer" style="margin-top:8px"><button type="button" data-p="open" aria-pressed="true">Açık kalanlar</button><button type="button" data-p="this" aria-pressed="false">Bu ay</button><button type="button" data-p="last" aria-pressed="false">Geçen ay</button></div>
+    <div class="cariwrap" id="cariList"></div>
+  </div>
+</div>
 <div id="trashSheet" class="sheet" hidden>
   <div class="sheet-hdr"><div class="in gut">
     <button class="lnk quiet" id="trashClose">Kapat</button>
@@ -811,6 +841,13 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="row2"><div class="f"><label for="drvDoc">TC kimlik no (U-ETDS için)</label><input id="drvDoc" inputmode="numeric" autocomplete="off" placeholder="isteğe bağlı"></div><div class="f"><label for="drvSex">Cinsiyet</label><select id="drvSex"><option value="E">Erkek</option><option value="K">Kadın</option></select></div></div>
       <div class="btnrow"><button type="button" class="btn" id="drvAdd">Şoför ekle</button></div>
     </fieldset>
+    <fieldset id="agSet">
+      <div class="sec-t">Acenteler</div>
+      <div class="hint" style="padding:6px 14px 0">İş gönderen acente ve otelleri ekleyin; cari ekstrelerini tek dokunuşla WhatsApp'larına gönderirsiniz. Değiştirmek için aynı adla tekrar ekleyin.</div>
+      <div id="agList" style="padding:6px 14px"></div>
+      <div class="row2"><div class="f"><label for="agName">Acente / otel adı</label><input id="agName" placeholder="Sunny Tours"></div><div class="f"><label for="agPhone">WhatsApp</label><input id="agPhone" type="tel" inputmode="tel" placeholder="isteğe bağlı"></div></div>
+      <div class="btnrow"><button type="button" class="btn" id="agAdd">Acente ekle</button></div>
+    </fieldset>
     <fieldset id="uSet">
       <div class="sec-t">U-ETDS bildirimi</div>
       <div class="hint" style="padding:6px 14px 0">Açarsanız onayladığınız transferler Ulaştırma Bakanlığı'na (U-ETDS) kendiliğinden bildirilir; müşteri formu da her yolcunun uyruk, cinsiyet ve pasaport/TC numarasını ister.</div>
@@ -861,7 +898,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.5</div>
+    <div class="note">Transfer Defteri · sürüm 2.6</div>
   </div>
 </div>
 
@@ -1032,7 +1069,7 @@ const IC={
 const ic=(n,cls)=>`<svg class="i${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 /* bölüm başlıklarına renkli ikon */
 const SEC_3D={land:"gelis",takeoff:"donus",users:"yolcu",idcard:"yolcu",wallet:"tahsilat",coins:"tahsilat",bell:"hatirlatma",send:"link",msg:"onay",ledger:"kasa",pin:"karsilama",trash:"sil",settings:"ayar",building:"arac",route:"arac"};
-const SEC_IC=[[/^Geliş/,"land","--c-blue"],[/^Dönüş ödemesi/,"coins","--c-violet"],[/^Dönüş/,"takeoff","--c-violet"],[/^Yolcu isimleri/,"idcard","--c-teal"],[/^Yolcu/,"users","--c-teal"],[/^Güzergah/,"route","--c-orange"],[/^Ödeme/,"wallet","--c-green"],[/^Durum/,"bell","--c-amber"],[/^Fotoğraf/,"camera","--c-blue"],[/^Neler gönderilsin/,"send","--c-green"],[/^Hazır mesaj/,"msg","--c-teal"],[/^Gelir/,"ledger","--c-orange"],[/^Eski kayıt/,"broom","--c-violet"],[/^Firma/,"building","--c-blue"],[/^Havalimanı karşılama/,"pin","--c-orange"],[/^Silinenler/,"trash","--c-violet"],[/^U-ETDS/,"idcard","--c-teal"],[/^Görünüm/,"palette","--c-teal"],[/^Bildirim/,"bell","--c-amber"],[/^Hesap/,"key","--c-blue"],[/^Platform/,"settings","--c-violet"],[/^Giriş/,"key","--c-blue"],[/^Üyelik/,"crown","--c-amber"]];
+const SEC_IC=[[/^Geliş/,"land","--c-blue"],[/^Dönüş ödemesi/,"coins","--c-violet"],[/^Dönüş/,"takeoff","--c-violet"],[/^Yolcu isimleri/,"idcard","--c-teal"],[/^Yolcu/,"users","--c-teal"],[/^Güzergah/,"route","--c-orange"],[/^Ödeme/,"wallet","--c-green"],[/^Durum/,"bell","--c-amber"],[/^Fotoğraf/,"camera","--c-blue"],[/^Neler gönderilsin/,"send","--c-green"],[/^Hazır mesaj/,"msg","--c-teal"],[/^Gelir/,"ledger","--c-orange"],[/^Eski kayıt/,"broom","--c-violet"],[/^Firma/,"building","--c-blue"],[/^Havalimanı karşılama/,"pin","--c-orange"],[/^Silinenler/,"trash","--c-violet"],[/^Acenteler/,"building","--c-orange"],[/^U-ETDS/,"idcard","--c-teal"],[/^Görünüm/,"palette","--c-teal"],[/^Bildirim/,"bell","--c-amber"],[/^Hesap/,"key","--c-blue"],[/^Platform/,"settings","--c-violet"],[/^Giriş/,"key","--c-blue"],[/^Üyelik/,"crown","--c-amber"]];
 function decorateSections(root){(root||document).querySelectorAll(".sec-t:not(.has-ic)").forEach(el=>{const t=el.textContent.trim();const m=SEC_IC.find(([re])=>re.test(t));if(!m)return;el.classList.add("has-ic");el.insertAdjacentHTML("afterbegin",SEC_3D[m[1]]?`<img class="sic3" src="ic3d/${SEC_3D[m[1]]}.webp" alt="" width="30" height="30">`:`<span class="sic" style="--sc:var(${m[2]})">${ic(m[1])}</span>`);});}
 decorateSections();
 const SYM={EUR:"€",USD:"$",GBP:"£",TRY:"₺"};
@@ -1121,7 +1158,7 @@ sb.auth.onAuthStateChange((ev,s)=>{
 });
 
 /* ---------- data layer ---------- */
-const MAP={plate:"plate",driverName:"driver_name",driverPhone:"driver_phone",agent:"agent",passengers:"passengers",booster:"booster",retReceiveAmount:"ret_receive_amount",retReceiveCur:"ret_receive_cur",retReceived:"ret_received",retPayAmount:"ret_pay_amount",retPayCur:"ret_pay_cur",retPaid:"ret_paid",date:"date",time:"time",flight:"flight",returnDate:"return_date",returnTime:"return_time",returnFlight:"return_flight",firstName:"first_name",lastName:"last_name",phone:"phone",email:"email",language:"language",adults:"adults",children:"children",childAges:"child_ages",infants:"infants",babySeat:"baby_seat",luggage:"luggage",hotel:"hotel",area:"area",from:"from_place",to:"to_place",vehicle:"vehicle",receiveAmount:"receive_amount",receiveCur:"receive_cur",payAmount:"pay_amount",payCur:"pay_cur",payTo:"pay_to",received:"received",paid:"paid",status:"status",reminderMin:"reminder_min",note:"note",customerNote:"customer_note",photos:"photos",source:"source",createdAt:"created_at",updatedAt:"updated_at"};
+const MAP={billTo:"bill_to",plate:"plate",driverName:"driver_name",driverPhone:"driver_phone",agent:"agent",passengers:"passengers",booster:"booster",retReceiveAmount:"ret_receive_amount",retReceiveCur:"ret_receive_cur",retReceived:"ret_received",retPayAmount:"ret_pay_amount",retPayCur:"ret_pay_cur",retPaid:"ret_paid",date:"date",time:"time",flight:"flight",returnDate:"return_date",returnTime:"return_time",returnFlight:"return_flight",firstName:"first_name",lastName:"last_name",phone:"phone",email:"email",language:"language",adults:"adults",children:"children",childAges:"child_ages",infants:"infants",babySeat:"baby_seat",luggage:"luggage",hotel:"hotel",area:"area",from:"from_place",to:"to_place",vehicle:"vehicle",receiveAmount:"receive_amount",receiveCur:"receive_cur",payAmount:"pay_amount",payCur:"pay_cur",payTo:"pay_to",received:"received",paid:"paid",status:"status",reminderMin:"reminder_min",note:"note",customerNote:"customer_note",photos:"photos",source:"source",createdAt:"created_at",updatedAt:"updated_at"};
 const fromDb=r=>{const o={id:r.id};for(const k in MAP)o[k]=r[MAP[k]];if(o.time)o.time=String(o.time).slice(0,5);if(o.returnTime)o.returnTime=String(o.returnTime).slice(0,5);o.childAges=o.childAges||[];o.photos=o.photos||[];o.uetdsStatus=r.uetds_status||"";o.uetdsRef=r.uetds_ref||"";o.uetdsMsg=r.uetds_msg||"";return o;};
 const toDb=o=>{const r={};for(const k in MAP){if(k==="createdAt"||k==="updatedAt")continue;let v=o[k];if(v===""||v===undefined)v=null;if(["time","returnTime","returnDate","luggage"].includes(k)&&!v)v=null;r[MAP[k]]=v;}r.company_id=company.id;return r;};
 
@@ -1409,7 +1446,7 @@ function openSheet(b){
   $("fHotel").value=b?.hotel||"";$("fArea").value=b?.area||"";$("hotelHint").hidden=true;
   $("fFrom").value=b?.from||"Antalya Havalimanı (AYT) – Dış Hatlar T1";$("fTo").value=b?.to||"Otel";
   $("fVehicle").value=b?.vehicle||"";$("fPlate").value=b?.plate||"";fillPlates();fillDrivers(b?.driverName||"",b?.driverPhone||"");updTrack();
-  $("fRecv").value=b?.receiveAmount||"";$("fRecvCur").value=b?.receiveCur||"EUR";$("fPay").value=b?.payAmount||"";$("fPayCur").value=b?.payCur||"EUR";$("fPayTo").value=b?.payTo||"";
+  $("fRecv").value=b?.receiveAmount||"";$("fRecvCur").value=b?.receiveCur||"EUR";$("fPay").value=b?.payAmount||"";$("fPayCur").value=b?.payCur||"EUR";$("fPayTo").value=b?.payTo||"";$("fAgent").value=b?.agent||"";sw("fBillAgent",b?.billTo==="agent");fillCariLists();updBill();
   $("fRRecv").value=b?.retReceiveAmount||"";$("fRRecvCur").value=b?.retReceiveCur||b?.receiveCur||"EUR";$("fRPay").value=b?.retPayAmount||"";$("fRPayCur").value=b?.retPayCur||b?.payCur||"EUR";
   sw("fRReceived",!!b?.retReceived);sw("fRPaid",!!b?.retPaid);syncRetPay();
   sw("fReceived",!!b?.received);sw("fPaid",!!b?.paid);
@@ -1482,7 +1519,7 @@ function readForm(){
     adults:+$("fAdults").value||0,children:+$("fChildren").value||0,infants:+$("fInfants").value||0,
     childAges:[...$("fAges").querySelectorAll("select")].map(x=>+x.value),babySeat:swv("fSeat"),booster:swv("fBooster"),luggage:$("fLug").value===""?null:+$("fLug").value,
     hotel:v("fHotel"),area:v("fArea"),from:v("fFrom"),to:v("fTo"),vehicle:v("fVehicle"),plate:v("fPlate").toUpperCase().replace(/\s+/g," "),driverName:(drvSel()||{}).name||null,driverPhone:(drvSel()||{}).phone||null,
-    receiveAmount:+$("fRecv").value||0,receiveCur:$("fRecvCur").value,payAmount:+$("fPay").value||0,payCur:$("fPayCur").value,payTo:v("fPayTo"),
+    receiveAmount:+$("fRecv").value||0,receiveCur:$("fRecvCur").value,payAmount:+$("fPay").value||0,payCur:$("fPayCur").value,payTo:v("fPayTo"),agent:v("fAgent"),billTo:v("fAgent")&&swv("fBillAgent")?"agent":"customer",
     retReceiveAmount:v("fRDate")?(+$("fRRecv").value||0):0,retReceiveCur:$("fRRecvCur").value,retPayAmount:v("fRDate")?(+$("fRPay").value||0):0,retPayCur:$("fRPayCur").value,retReceived:v("fRDate")?swv("fRReceived"):false,retPaid:v("fRDate")?swv("fRPaid"):false,
     received:swv("fReceived"),paid:swv("fPaid"),reminderMin:+$("fRemind").value||0,note:v("fNote"),photos:photos.slice()
   });
@@ -1632,7 +1669,7 @@ function applyKind(){const solo=isSolo();
   document.querySelectorAll(".kindseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===(solo?"solo":"firma"))));
   const needDrv=!solo||uOn(); /* tek araçlı çalışan U-ETDS açtıysa kendi bilgisini şoför olarak girer */
   $("drvSet").hidden=!needDrv;$("fDriverWrap").hidden=!needDrv;
-  $("btnJobs").hidden=solo;$("lkAgentWrap").hidden=solo;
+  $("btnJobs").hidden=solo;$("lkAgentWrap").hidden=solo;$("homeBtns").hidden=solo;$("agSet").hidden=solo;$("fAgentWrap").hidden=solo&&!$("fAgent").value;updBill();
   const t=$("drvSet").querySelector(".sec-t");if(t)t.textContent=solo?"Şoför bilgileriniz (U-ETDS için)":"Şoförler";
 }
 document.querySelectorAll(".kindseg button").forEach(b=>b.addEventListener("click",async()=>{const k=b.dataset.kind;if(!company||company.kind===k)return;
@@ -2058,6 +2095,86 @@ $("mtSave").addEventListener("click",async()=>{
   company=data;$("mtErr").hidden=true;toast("Karşılama bilgisi kaydedildi");
 });
 
+/* ---------- Cari & hakediş ---------- */
+const agents=()=>Array.isArray(settings&&settings.agents)?settings.agents:[];
+const nk=x=>String(x||"").trim().toLocaleLowerCase("tr");
+function fillCariLists(){const ag=new Set(agents().map(a=>a.name));bookings.forEach(b=>{if(b.agent)ag.add(b.agent);});
+  $("agentList").innerHTML=[...ag].map(x=>`<option value="${esc(x)}">`).join("");
+  const pt=new Set(drivers().map(d=>d.name).concat([...ag]));$("payToList").innerHTML=[...pt].map(x=>`<option value="${esc(x)}">`).join("");}
+function updBill(){const has=!!$("fAgent").value.trim();$("fBillWrap").hidden=!has||isSolo();}
+$("fAgent").addEventListener("input",updBill);
+$("fBillAgent").addEventListener("click",()=>sw("fBillAgent",!swv("fBillAgent")));
+function renderAgList(){const l=agents();$("agList").innerHTML=l.length?l.map((a,i)=>`<div class="drvrow"><b>${esc(a.name)}</b><span style="color:var(--muted)">${esc(a.phone||"")}</span><button type="button" class="btn sm" data-del="${i}">Sil</button></div>`).join(""):'<div class="hint" style="padding:0">Henüz acente yok.</div>';
+  $("agList").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{const x=agents().slice();x.splice(+b.dataset.del,1);saveAgents(x);}));}
+async function saveAgents(list){const {error}=await sb.from("settings").upsert({company_id:company.id,agents:list});if(error)return toast("Kaydedilemedi: "+errMsg(error));settings.agents=list;renderAgList();toast("Acente listesi kaydedildi");}
+$("agAdd").addEventListener("click",()=>{const n=$("agName").value.trim(),ph=$("agPhone").value.trim();if(!n)return toast("Acente adını yazın");const l=agents().filter(x=>nk(x.name)!==nk(n));l.push({name:n,phone:ph});$("agName").value="";$("agPhone").value="";saveAgents(l);});
+let cariTab="agent",cariPer="open",cariSel=null;
+function monthRange(off){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);const a=d.toISOString().slice(0,7);return a;}
+function inPer(l,done){if(l.status==="cancelled")return false;if(cariPer==="open")return !done;const m=String(l.date||"").slice(0,7);return m===monthRange(cariPer==="this"?0:-1);}
+function addTo(o,cur,v){o[cur]=(o[cur]||0)+v;}
+const fmtAmts=(o,cls)=>{const k=Object.keys(o).filter(c=>Math.abs(o[c])>0.004);return k.length?k.map(c=>`<span class="amt ${cls}">${(SYM[c]||c)} ${(Math.round(o[c]*100)/100).toLocaleString("tr-TR")}</span>`).join(""):`<span class="amt zero">0</span>`;};
+const amtTxt=o=>{const k=Object.keys(o).filter(c=>Math.abs(o[c])>0.004);return k.length?k.map(c=>(Math.round(o[c]*100)/100).toLocaleString("tr-TR")+" "+(SYM[c]||c)).join(" + "):"0";};
+function cariData(){const L=legs();const map=new Map();const get=(n,ph)=>{const k=nk(n);if(!map.has(k))map.set(k,{name:n,phone:ph||"",jobs:0,rec:[],pay:[]});const o=map.get(k);if(ph&&!o.phone)o.phone=ph;return o;};
+  if(cariTab==="agent"){agents().forEach(a=>get(a.name,a.phone));
+    L.forEach(l=>{const b=baseOf(l);if(b.agent&&l.status!=="cancelled"){const o=get(b.agent);if(cariPer==="open"||inPer(l,false))o.jobs++;
+        if(b.billTo==="agent"&&+l.receiveAmount>0&&inPer(l,!!l.received))o.rec.push(l);}
+      if(b.payTo&&+l.payAmount>0&&map.has(nk(b.payTo))&&inPer(l,!!l.paid))map.get(nk(b.payTo)).pay.push(l);});
+    /* acentelere yapılacak ödemeler: kime ödenecek alanı acente adıysa */
+    L.forEach(l=>{const b=baseOf(l);if(b.payTo&&+l.payAmount>0&&!map.has(nk(b.payTo))&&agents().some(a=>nk(a.name)===nk(b.payTo))&&inPer(l,!!l.paid))get(b.payTo).pay.push(l);});
+  }else{drivers().forEach(d=>get(d.name,d.phone));
+    L.forEach(l=>{const b=baseOf(l);const dn=b.driverName||"";if(dn&&l.status!=="cancelled"&&(cariPer==="open"?true:inPer(l,false)))get(dn).jobs++;
+      const who=b.payTo||(dn&&+l.payAmount>0?dn:"");if(who&&+l.payAmount>0&&drivers().some(d=>nk(d.name)===nk(who))&&inPer(l,!!l.paid))get(who).pay.push(l);});
+  }
+  return [...map.values()].filter(o=>o.jobs||o.rec.length||o.pay.length||cariPer==="open");}
+function sumOf(arr,kind,onlyOpen){const o={};arr.forEach(l=>{const done=kind==="rec"?!!l.received:!!l.paid;if(onlyOpen&&done)return;const v=kind==="rec"?+l.receiveAmount:+l.payAmount;const c=kind==="rec"?(l.receiveCur||"EUR"):(l.payCur||"EUR");addTo(o,c,v);});return o;}
+function renderCari(){
+  document.querySelectorAll("#cariTab button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===cariTab)));
+  document.querySelectorAll("#cariPer button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===cariPer)));
+  $("cariBack").hidden=!cariSel;$("cariH").textContent=cariSel?cariSel:"Cari & hakediş";
+  const data=cariData();const box=$("cariList");
+  if(cariSel){const o=data.find(x=>nk(x.name)===nk(cariSel));if(!o){cariSel=null;return renderCari();}return renderCariDet(o);}
+  if(!data.length){box.innerHTML=`<div class="note">${cariTab==="agent"?"Henüz acente yok. Rezervasyonda \"Acente / otel\" alanını doldurun ya da Ayarlar → Acenteler'den ekleyin.":"Henüz şoför yok. Ayarlar → Şoförler'den ekleyin; rezervasyonda şoför seçip \"Ödenecek ödeme\" girin."}</div>`;return;}
+  box.innerHTML=data.map((o,i)=>{const rec=sumOf(o.rec,"rec",true),pay=sumOf(o.pay,"pay",true);
+    return `<button type="button" class="cari" data-i="${i}"><div class="top"><b>${esc(o.name)}</b><span class="sub">${o.jobs} iş</span></div>
+      <div class="amts">${cariTab==="agent"?`<span class="sub">Alacak</span>${fmtAmts(rec,"in")}${Object.keys(pay).length?`<span class="sub">Borç</span>${fmtAmts(pay,"out")}`:""}`:`<span class="sub">Ödenecek hakediş</span>${fmtAmts(pay,"out")}`}</div></button>`;}).join("")+
+    `<div class="note" style="text-align:left">${cariTab==="agent"?"Alacak: ücretini acentenin ödeyeceği işaretli işler. Borç: \"Kime ödenecek\" alanında acente adı yazan işler.":"Hakediş: şoföre atanmış işlerde \"Ödenecek ödeme\" tutarı (\"Kime ödenecek\" boşsa şoföre sayılır)."}</div>`;
+  box.querySelectorAll(".cari").forEach(b=>b.addEventListener("click",()=>{cariSel=data[+b.dataset.i].name;renderCari();box.scrollTop=0;}));
+}
+function cLine(l,kind){const b=baseOf(l);const done=kind==="rec"?!!l.received:!!l.paid;const v=kind==="rec"?+l.receiveAmount:+l.payAmount;const c=kind==="rec"?l.receiveCur:l.payCur;
+  return `<div class="cline${done?" done":""}"><span class="d">${esc(String(l.date||"").slice(8,10)+"."+String(l.date||"").slice(5,7))}</span><span>${esc((b.firstName||"")+" "+(b.lastName||""))}<span class="sub" style="display:block">${l._leg==="ret"?"Dönüş":"Geliş"}${b.hotel?" · "+esc(b.hotel):""}</span></span><span class="m">${done?"✓ ":""}${(SYM[c]||c||"€")} ${v.toLocaleString("tr-TR")}</span></div>`;}
+function stmtText(o){const isA=cariTab==="agent";const per=cariPer==="open"?"açık kalemler":cariPer==="this"?"bu ay":"geçen ay";
+  const ln=(l,kind)=>{const b=baseOf(l);const v=kind==="rec"?+l.receiveAmount:+l.payAmount;const c=kind==="rec"?l.receiveCur:l.payCur;const done=kind==="rec"?!!l.received:!!l.paid;return `${fmtDateLong(l.date)} ${l.time?String(l.time).slice(0,5):""} · ${(b.firstName||"")+" "+(b.lastName||"")} · ${l._leg==="ret"?"Dönüş":"Geliş"} · ${v.toLocaleString("tr-TR")} ${SYM[c]||c||"€"}${done?" ✓":""}`;};
+  let t=`${company.name||"Transfer Defteri"} — ${isA?"Cari ekstre":"Hakediş dökümü"} (${per})\n${o.name}\n`;
+  if(isA&&o.rec.length)t+=`\nAlacaklarımız:\n`+o.rec.map(l=>ln(l,"rec")).join("\n")+`\nKalan: ${amtTxt(sumOf(o.rec,"rec",true))}\n`;
+  if(o.pay.length)t+=`\n${isA?"Size ödenecek":"Hakediş"}:\n`+o.pay.map(l=>ln(l,"pay")).join("\n")+`\nKalan: ${amtTxt(sumOf(o.pay,"pay",true))}\n`;
+  return t.trim();}
+async function markAll(o,kind){const arr=(kind==="rec"?o.rec:o.pay).filter(l=>!(kind==="rec"?l.received:l.paid));if(!arr.length)return toast("Açık kalem yok");
+  const lbl=kind==="rec"?"tahsil edildi":"ödendi";if(!window.confirm(`${o.name}: ${arr.length} kalem ${lbl} olarak işaretlensin mi?\nToplam ${amtTxt(sumOf(arr,kind,true))}`))return;
+  const arrIds=arr.filter(l=>l._leg!=="ret").map(l=>l.id),retIds=arr.filter(l=>l._leg==="ret").map(l=>l._rid);
+  const f=kind==="rec"?"received":"paid",rf=kind==="rec"?"ret_received":"ret_paid";
+  if(arrIds.length){const {error}=await sb.from("bookings").update({[f]:true}).in("id",arrIds);if(error)return toast("Kaydedilemedi: "+errMsg(error));}
+  if(retIds.length){const {error}=await sb.from("bookings").update({[rf]:true}).in("id",retIds);if(error)return toast("Kaydedilemedi: "+errMsg(error));}
+  bookings.forEach(b=>{if(arrIds.includes(b.id))b[f]=true;if(retIds.includes(b.id))b[kind==="rec"?"retReceived":"retPaid"]=true;});
+  toast(`${arr.length} kalem ${lbl} olarak işaretlendi`);render();renderCari();}
+function renderCariDet(o){const isA=cariTab==="agent";const box=$("cariList");
+  const byD=(a,b)=>String(a.date+(a.time||"")).localeCompare(String(b.date+(b.time||"")));o.rec.sort(byD);o.pay.sort(byD);
+  const rec=sumOf(o.rec,"rec",true),pay=sumOf(o.pay,"pay",true);
+  const t=stmtText(o);const wa=o.phone?waUrl(o.phone,t):"https://wa.me/?text="+encodeURIComponent(t);
+  box.innerHTML=`<div class="cdet"><div class="sub">${o.jobs} iş${o.phone?" · "+esc(o.phone):""}</div>
+    ${isA?`<div class="lbl">Alacak (acente ödeyecek)</div><div class="amts">${fmtAmts(rec,"in")}</div>${o.rec.map(l=>cLine(l,"rec")).join("")||'<div class="sub">Kalem yok.</div>'}`:""}
+    ${(!isA||o.pay.length)?`<div class="lbl">${isA?"Borç (acenteye ödenecek)":"Ödenecek hakediş"}</div><div class="amts">${fmtAmts(pay,"out")}</div>${o.pay.map(l=>cLine(l,"pay")).join("")||'<div class="sub">Kalem yok.</div>'}`:""}
+    <div class="btnrow" style="margin-top:14px;flex-wrap:wrap"><a class="btn gold" target="_blank" rel="noopener" href="${esc(wa)}">${isA?"Ekstreyi WhatsApp'tan gönder":"Dökümü WhatsApp'tan gönder"}</a>
+    ${isA&&o.rec.some(l=>!l.received)?`<button type="button" class="btn" id="cMarkRec">Hepsini tahsil edildi yap</button>`:""}
+    ${o.pay.some(l=>!l.paid)?`<button type="button" class="btn" id="cMarkPay">Hepsini ödendi yap</button>`:""}</div></div>`;
+  if($("cMarkRec"))$("cMarkRec").addEventListener("click",()=>markAll(o,"rec"));
+  if($("cMarkPay"))$("cMarkPay").addEventListener("click",()=>markAll(o,"pay"));}
+function openCari(){cariSel=null;$("cariSheet").hidden=false;document.body.style.overflow="hidden";renderCari();}
+$("btnCari").addEventListener("click",openCari);
+$("cariClose").addEventListener("click",()=>{$("cariSheet").hidden=true;document.body.style.overflow="";});
+$("cariBack").addEventListener("click",()=>{cariSel=null;renderCari();});
+document.querySelectorAll("#cariTab button").forEach(b=>b.addEventListener("click",()=>{cariTab=b.dataset.t;cariSel=null;renderCari();}));
+document.querySelectorAll("#cariPer button").forEach(b=>b.addEventListener("click",()=>{cariPer=b.dataset.p;renderCari();}));
+
 /* ---------- U-ETDS ---------- */
 const U_ST={queued:["U-ETDS sırada","info"],sending:["U-ETDS gönderiliyor","info"],sent:["U-ETDS bildirildi","ok"],error:["U-ETDS hata","bad"],cancel_queued:["U-ETDS iptal sırada","warn"],cancelling:["U-ETDS iptal ediliyor","warn"],cancelled:["U-ETDS iptal edildi","warn"]};
 let uQueueAfterSave=false;
@@ -2105,7 +2222,7 @@ $("uSave").addEventListener("click",async()=>{const e=$("uErr");e.hidden=true;
   await loadUacc();fillU();applyKind();render();toast(p.enabled?"U-ETDS ayarları kaydedildi":"U-ETDS bildirimi kapatıldı");});
 
 /* ---------- settings ---------- */
-function openSettings(){renderDrvList();fillU();applyKind();
+function openSettings(){renderDrvList();renderAgList();fillU();applyKind();
   $("setSheet").hidden=false;document.body.style.overflow="hidden";fillMeeting();
   $("custLink").textContent=custLink();
   $("waLink").href="https://wa.me/?text="+encodeURIComponent("Transfer rezervasyon formu: "+custLink());

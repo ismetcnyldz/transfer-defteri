@@ -67,3 +67,5 @@ Bu dosya yeni bir Claude sohbetinde kaldığımız yerden devam etmek için öze
 ## 21 Aralık 2026 — Hesap türü
 - companies.kind: solo (kendi aracıyla) / firma (varsayılan). 015_kind.sql canlıda.
 - Üyelikte "Nasıl çalışıyorsunuz?" seçimi; Ayarlar → Firma üstünde geçiş. Solo: şoför bölümü/seçimi, günün işlerini paylaş, acente linki gizli (U-ETDS açıksa şoför bilgisi bölümü görünür).
+- 016_cari.sql canlıda: bookings.bill_to (customer/agent), settings.agents.
+- Firma hesaplarında "Cari & hakediş": acente alacak/borç (açık, bu ay, geçen ay), ekstre WhatsApp, toplu tahsil/ödendi; şoför hakedişi (Kime ödenecek boşsa atanmış şoföre sayılır), döküm WhatsApp. Rezervasyonda Acente/otel alanı ve "ücreti acente ödeyecek" anahtarı; Ayarlar → Acenteler.
