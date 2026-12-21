@@ -79,6 +79,7 @@ function show(l){
   co=data&&data[0];M=co&&co.meeting;
   if(error||!co||!M||(!M.texts&&!M.photo&&!M.video)){$("app").hidden=true;$("gone").hidden=false;return;}
   $("coName").textContent=co.name||"";$("mark").textContent=(co.name||"T").trim()[0].toUpperCase();
+  if(co.logo_url&&/^https:\/\/ppqfcasjawbbfohjnvjr\.supabase\.co\//.test(co.logo_url)){const m=$("mark");m.textContent="";m.style.background="#fff";m.style.overflow="hidden";const im=document.createElement("img");im.src=co.logo_url;im.alt="";im.style.cssText="width:100%;height:100%;object-fit:contain";m.appendChild(im);}
   const langs=ORDER.filter(l=>M.texts&&M.texts[l]&&M.texts[l].trim());
   $("langs").innerHTML=langs.map(l=>`<button type="button" data-l="${l}"><span class="fl">${L[l].fl}</span>${L[l].name}</button>`).join("");
   $("langs").hidden=langs.length<2;

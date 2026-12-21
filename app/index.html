@@ -818,6 +818,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
       <div class="hint" style="padding:8px 14px 0">Çalışma şekli</div>
       <div class="kindseg" role="group" aria-label="Çalışma şekli"><button type="button" data-kind="solo" aria-pressed="false">Kendi aracımla<small>Sade ekran</small></button><button type="button" data-kind="firma" aria-pressed="false">Firma / acente<small>Şoför, acente, iş paylaşımı</small></button></div>
       <div class="f"><label for="sName">Firma adı (müşteri formunda görünür)</label><input id="sName"></div>
+      <div class="f"><label>Logo (bilette, müşteri formunda ve karşılama sayfasında görünür)</label><div style="display:flex;gap:12px;align-items:center;padding-top:6px"><span id="logoPv" style="width:56px;height:56px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:800;font-size:22px;color:var(--muted)">?</span><label class="btn sm" style="cursor:pointer">Logo yükle<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn sm" id="logoDel" hidden>Kaldır</button></div></div>
       <div class="f"><label for="sWa">WhatsApp numaranız (müşteri formunda "bize yazın" düğmesi)</label><input id="sWa" type="tel" placeholder="+90 5xx xxx xx xx"></div>
       <div class="f"><label for="sPlate">Araç plakası (üstte rozet olarak görünür)</label><input id="sPlate" placeholder="07 ABC 123" autocapitalize="characters" autocomplete="off"></div>
       <div class="f"><label for="sSlug">Link kısa adı</label><input id="sSlug" placeholder="vip" autocapitalize="off" autocomplete="off"></div>
@@ -904,7 +905,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.9</div>
+    <div class="note">Transfer Defteri · sürüm 2.10</div>
   </div>
 </div>
 
@@ -1528,7 +1529,7 @@ const TK_T={
 function tkWrap(ctx,text,maxW){const words=String(text||"").split(/\s+/);const lines=[];let cur="";
   for(const w of words){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines;}
 function tkRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-async function makeTicket(b){
+async function makeTicket(b,opt){opt=opt||{};
   try{await document.fonts.ready;}catch(e){}
   const L=guessLang(b),T=TK_T[L];const W=1080,P=64,F='"Manrope",system-ui,sans-serif',M='"IBM Plex Mono",ui-monospace,monospace';
   const name=((b.firstName||"")+" "+(b.lastName||"")).trim()||"-";
@@ -1558,8 +1559,11 @@ async function makeTicket(b){
   ctx.save();tkRound(ctx,24,24,W-48,300,36);ctx.clip();const g=ctx.createLinearGradient(0,24,W,324);g.addColorStop(0,ink);g.addColorStop(1,"#18306a");ctx.fillStyle=g;ctx.fillRect(24,24,W-48,300);
   ctx.globalAlpha=.12;ctx.fillStyle=sea;ctx.beginPath();ctx.arc(W-90,60,210,0,7);ctx.fill();ctx.globalAlpha=1;ctx.restore();
   // logo (baş harf rozeti)
-  const co=company?.name||"Transfer";ctx.fillStyle=sun;ctx.beginPath();ctx.arc(P+52,110,52,0,7);ctx.fill();
-  ctx.fillStyle=ink;ctx.font=`800 52px ${F}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(co.trim().charAt(0).toLocaleUpperCase("tr")||"T",P+52,113);
+  const co=company?.name||"Transfer";
+  let logoImg=null;if(company?.logo_url&&!opt.noLogo){logoImg=await new Promise(r=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=company.logo_url;setTimeout(()=>r(null),4000);});}
+  if(logoImg){ctx.save();ctx.fillStyle="#fff";tkRound(ctx,P,58,104,104,24);ctx.fill();ctx.clip();const s=Math.min(88/logoImg.width,88/logoImg.height);const w=logoImg.width*s,h=logoImg.height*s;ctx.drawImage(logoImg,P+52-w/2,110-h/2,w,h);ctx.restore();}
+  else{ctx.fillStyle=sun;ctx.beginPath();ctx.arc(P+52,110,52,0,7);ctx.fill();
+  ctx.fillStyle=ink;ctx.font=`800 52px ${F}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(co.trim().charAt(0).toLocaleUpperCase("tr")||"T",P+52,113);}
   ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillStyle="#fff";ctx.font=`800 46px ${F}`;
   const coL=tkWrap(ctx,co,W-2*P-140);ctx.fillText(coL[0],P+126,104);
   if(company?.plate){ctx.font=`700 28px ${M}`;const pw=ctx.measureText(company.plate).width+70;ctx.fillStyle="#fff";tkRound(ctx,P+126,124,pw,44,8);ctx.fill();ctx.fillStyle="#1d4fb8";tkRound(ctx,P+126,124,36,44,8);ctx.fill();ctx.fillRect(P+146,124,16,44);
@@ -1587,8 +1591,8 @@ async function makeTicket(b){
 }
 async function openTicket(){
   const b=readFormFull();if(!b.id)return toast("Önce kaydedin");
-  let c;try{c=await makeTicket(b);}catch(e){return toast("Bilet hazırlanamadı");}
-  const blob=await new Promise(r=>c.toBlob(r,"image/png"));const url=URL.createObjectURL(blob);
+  let c,blob=null;try{c=await makeTicket(b);blob=await new Promise((r,j)=>{try{c.toBlob(r,"image/png");}catch(e){j(e);}});}catch(e){blob=null;}
+  if(!blob){try{c=await makeTicket(b,{noLogo:true});blob=await new Promise(r=>c.toBlob(r,"image/png"));}catch(e){return toast("Bilet hazırlanamadı");}}const url=URL.createObjectURL(blob);
   const fname="bilet-"+((b.lastName||b.firstName||"transfer").toLocaleLowerCase("tr").replace(/[^a-z0-9]+/g,"-"))+"-"+(b.date||"")+".png";
   const ov=document.createElement("div");ov.className="tkov";
   ov.innerHTML=`<div class="tkbox"><img alt="Bilet önizleme" src="${url}"><div class="btnrow"><button type="button" class="btn gold" id="tkShare">Paylaş (WhatsApp)</button><a class="btn" id="tkDl" download="${esc(fname)}" href="${url}">İndir</a><button type="button" class="btn" id="tkClose">Kapat</button></div><div class="hint" style="padding:0;text-align:center">Paylaş'a basıp WhatsApp'ı seçin, müşterinin sohbetine gönderin.</div></div>`;
@@ -1648,6 +1652,16 @@ function renderPhotos(){
   add.querySelector("input").addEventListener("change",async e=>{for(const f of e.target.files){await addPhoto(f);}renderPhotos();});
   host.appendChild(add);
 }
+function shrinkPng(file,max){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),"image/png");};img.onerror=()=>res(null);img.src=u;});}
+function renderLogo(){const pv=$("logoPv");if(!pv)return;const u=company&&company.logo_url;pv.innerHTML=u?`<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff">`:esc((company?.name||"?").trim().charAt(0).toLocaleUpperCase("tr"));$("logoDel").hidden=!u;}
+async function setLogo(url){const {error}=await sb.from("companies").update({logo_url:url}).eq("id",company.id);if(error){toast("Kaydedilemedi: "+errMsg(error));return false;}company.logo_url=url;renderLogo();return true;}
+$("logoFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(window.TD_DEMO)return toast("Demo modunda logo yüklenemez");
+  if(f.size>8*1024*1024)return toast("Dosya çok büyük (en fazla 8 MB)");toast("Logo yükleniyor…");
+  const blob=await shrinkPng(f,400);if(!blob)return toast("Bu dosya okunamadı");
+  const path=company.id+"/logo-"+Date.now().toString(36)+".png";
+  const {error}=await sb.storage.from("media").upload(path,blob,{contentType:"image/png",upsert:true});if(error)return toast("Yüklenemedi: "+errMsg(error));
+  if(await setLogo(sb.storage.from("media").getPublicUrl(path).data.publicUrl))toast("Logo kaydedildi");});
+$("logoDel").addEventListener("click",async()=>{if(await setLogo(null))toast("Logo kaldırıldı");});
 function shrink(file,max){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),"image/jpeg",0.8);};img.onerror=()=>res(null);img.src=u;});}
 async function addPhoto(file){
   toast("Fotoğraf yükleniyor…");
@@ -2317,7 +2331,7 @@ $("uSave").addEventListener("click",async()=>{const e=$("uErr");e.hidden=true;
   await loadUacc();fillU();applyKind();render();toast(p.enabled?"U-ETDS ayarları kaydedildi":"U-ETDS bildirimi kapatıldı");});
 
 /* ---------- settings ---------- */
-function openSettings(){renderDrvList();renderAgList();fillU();applyKind();
+function openSettings(){renderLogo();renderDrvList();renderAgList();fillU();applyKind();
   $("setSheet").hidden=false;document.body.style.overflow="hidden";fillMeeting();
   $("custLink").textContent=custLink();
   $("waLink").href="https://wa.me/?text="+encodeURIComponent("Transfer rezervasyon formu: "+custLink());
