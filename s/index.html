@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ppqfcasjawbbfohjnvjr.supabase.co; connect-src 'self' https://ppqfcasjawbbfohjnvjr.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1b3e">
+<title>İşlerim · Transfer Defteri</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#0b1324;--card:#121c33;--card2:#18243f;--line:#24324f;--fg:#eef3fb;--muted:#94a3c0;--sea:#0fb5c9;--sun:#ffb703;--ok:#22c58b;--warn:#ff9f43;--bad:#ff5d6c;--blue:#3d7bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Manrope,system-ui,sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#0d1b3e;border-bottom:1px solid var(--line);padding:12px 16px calc(12px) 16px;display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--sun);color:#0d1b3e;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;overflow:hidden}
+.mark img{width:100%;height:100%;object-fit:contain;background:#fff}
+header h1{margin:0;font-size:18px;line-height:1.2}
+header small{color:var(--muted);font-size:13px;font-weight:600}
+header button{margin-left:auto;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.day{margin:18px 4px 8px;font-weight:800;color:var(--sun);font-size:14px;letter-spacing:.04em}
+.job{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.job.done{opacity:.55}
+.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.time{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.leg{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;background:var(--card2);color:var(--sea)}
+.leg.ret{color:#c79bff}
+.fl{margin-left:auto;color:var(--fg);font-weight:800;text-decoration:none;background:var(--card2);padding:4px 10px;border-radius:8px;font-size:14px}
+.name{font-size:20px;font-weight:800;margin:8px 0 2px}
+.meta{color:var(--muted);font-size:14px;font-weight:600}
+.route{margin:10px 0;display:grid;gap:4px;font-size:15px}
+.route b{color:var(--muted);font-weight:700;display:inline-block;min-width:62px}
+.note{background:#2a2410;color:#ffd98a;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.collect{background:#0f2e22;color:#7df0b9;border-radius:10px;padding:8px 10px;font-weight:800;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts a,.acts button{flex:1 1 auto;text-align:center;text-decoration:none;font:inherit;font-weight:800;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+.state{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:17px;color:#06281b;background:var(--ok)}
+.state.onway{background:var(--blue);color:#fff}
+.state.picked{background:var(--sun);color:#2a1c00}
+.badge{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card2)}
+.empty,.err{text-align:center;color:var(--muted);padding:40px 16px}
+.err{color:var(--bad);font-weight:700}
+.undo{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="mark" id="mark">T</div><div><h1 id="hName">İşlerim</h1><small id="hCo">Transfer Defteri</small></div><button type="button" id="refresh">Yenile</button></header>
+<main id="list"><div class="empty">Yükleniyor…</div></main>
+<script>
+const SB_URL="https://ppqfcasjawbbfohjnvjr.supabase.co",SB_KEY="sb_publishable_1V60UInHZfyvFxSDU5hnjQ_F3cBFGCF";
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token=(new URLSearchParams(location.search).get("t")||"").trim();
+const SYM={EUR:"€",USD:"$",GBP:"£",TRY:"₺"};
+const DAYS=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function dayLabel(s){const t=new Date();const d=new Date(s+"T12:00:00");const diff=Math.round((d-new Date(ymd(t)+"T12:00:00"))/86400000);
+  const base=d.getDate()+" "+MON[d.getMonth()]+" "+DAYS[d.getDay()];return diff===0?"BUGÜN · "+base:diff===1?"YARIN · "+base:diff===-1?"DÜN · "+base:base;}
+const digits=s=>String(s||"").replace(/\D/g,"");
+const wa=ph=>{let d=digits(ph);if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="90"+d.slice(1);else if(d.length===10&&d.startsWith("5"))d="90"+d;return d;};
+const NEXT={"":["onway","Yola çıktım"],onway:["picked","Yolcuyu aldım"],picked:["dropped","Bıraktım"]};
+const LBL={onway:"🚐 Yolda",picked:"🧳 Yolcu araçta",dropped:"✅ Bırakıldı"};
+const PREV={onway:"",picked:"onway",dropped:"picked"};
+let data=null,busy=false;
+async function load(){
+  if(!token){$("list").innerHTML='<div class="err">Link eksik. Firmanızdan yeni link isteyin.</div>';return;}
+  const {data:d,error}=await sb.rpc("driver_jobs",{p_token:token});
+  if(error){$("list").innerHTML='<div class="err">'+(/geçersiz/i.test(error.message)?"Bu link artık geçerli değil. Firmanızdan yeni link isteyin.":"Bağlantı sorunu, tekrar deneyin.")+'</div>';return;}
+  data=d;render();
+}
+function render(){
+  $("hName").textContent=(data.driver||"İşlerim");$("hCo").textContent=data.company||"";document.title=(data.driver||"İşlerim")+" · "+(data.company||"");
+  const m=$("mark");if(data.logo&&/^https:\/\/ppqfcasjawbbfohjnvjr\.supabase\.co\//.test(data.logo)){m.innerHTML='<img alt="" src="'+esc(data.logo)+'">';}else m.textContent=(data.company||"T").trim().charAt(0).toLocaleUpperCase("tr");
+  const jobs=(data.jobs||[]).filter(j=>j.date);
+  const today=ymd(new Date());
+  const show=jobs.filter(j=>j.date>=today||j.state!=="dropped");
+  if(!show.length){$("list").innerHTML='<div class="empty">Önümüzdeki günler için size atanmış iş yok.</div>';return;}
+  let html="",cur="";
+  for(const j of show){
+    if(j.date!==cur){cur=j.date;html+='<div class="day">'+esc(dayLabel(j.date))+"</div>";}
+    const pax=[j.adults?j.adults+" yetişkin":"",j.children?j.children+" çocuk":"",j.infants?j.infants+" bebek":""].filter(Boolean).join(", ");
+    const extra=[j.baby_seat?"bebek koltuğu":"",j.booster?"yükseltici":"",j.luggage?j.luggage+" bavul":""].filter(Boolean).join(" · ");
+    const dest=j.leg==="arr"?(j.to||""):(j.from||"");const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dest);
+    const ph=digits(j.phone);const nx=NEXT[j.state||""];
+    html+=`<div class="job${j.state==="dropped"?" done":""}">
+      <div class="top"><span class="time">${esc(j.time||"--:--")}</span><span class="leg${j.leg==="ret"?" ret":""}">${j.leg==="ret"?"DÖNÜŞ":"GELİŞ"}</span>${j.flight?`<a class="fl" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(String(j.flight).replace(/\s+/g,"").toLowerCase())}">✈ ${esc(j.flight)}</a>`:""}</div>
+      <div class="name">${esc(j.name||"-")}</div>
+      <div class="meta">${esc(pax)}${extra?" · "+esc(extra):""}${j.vehicle||j.plate?" · "+esc([j.vehicle,j.plate].filter(Boolean).join(" ")):""}</div>
+      <div class="route"><div><b>Nereden</b> ${esc(j.from||"-")}</div><div><b>Nereye</b> ${esc(j.to||"-")}</div></div>
+      ${j.customer_note?`<div class="note">💬 ${esc(j.customer_note)}</div>`:""}${j.note?`<div class="note">📝 ${esc(j.note)}</div>`:""}
+      ${j.collect?`<div class="collect">💶 Yolcudan alınacak: ${esc(SYM[j.collect_cur]||j.collect_cur||"€")} ${esc(Number(j.collect).toLocaleString("tr-TR"))}</div>`:""}
+      <div class="acts">${ph?`<a href="tel:+${wa(j.phone)}">📞 Ara</a><a target="_blank" rel="noopener" href="https://wa.me/${wa(j.phone)}">WhatsApp</a>`:""}<a target="_blank" rel="noopener" href="${maps}">🧭 Yol tarifi</a></div>
+      ${j.state?`<div class="badge">${LBL[j.state]||""}</div>`:""}
+      ${nx?`<button type="button" class="state ${esc(j.state||"")}" data-id="${esc(j.id)}" data-leg="${esc(j.leg)}" data-to="${nx[0]}">${nx[1]}</button>`:""}
+      ${j.state?`<button type="button" class="undo" data-id="${esc(j.id)}" data-leg="${esc(j.leg)}" data-to="${esc(PREV[j.state]??"")}">Geri al</button>`:""}
+    </div>`;
+  }
+  $("list").innerHTML=html;
+  $("list").querySelectorAll("[data-to]").forEach(b=>b.addEventListener("click",()=>setState(b.dataset.id,b.dataset.leg,b.dataset.to,b)));
+}
+async function setState(id,leg,to,btn){if(busy)return;busy=true;btn.disabled=true;
+  const {error}=await sb.rpc("driver_set_state",{p_token:token,p_id:id,p_leg:leg,p_state:to});
+  busy=false;if(error){btn.disabled=false;alertBox("Kaydedilemedi, internetinizi kontrol edip tekrar deneyin.");return;}
+  const j=data.jobs.find(x=>x.id===id&&x.leg===leg);if(j)j.state=to;render();}
+function alertBox(m){const d=document.createElement("div");d.className="err";d.style.cssText="position:fixed;left:12px;right:12px;bottom:16px;background:#2b1218;border-radius:12px;padding:14px";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}
+$("refresh").addEventListener("click",load);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
+setInterval(()=>{if(!document.hidden&&!busy)load();},60000);
+load();
+</script>
+</body>
+</html>

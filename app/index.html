@@ -914,7 +914,7 @@ fieldset{border:0;margin:0;padding:0;background:var(--surface);border:1px solid 
         <div class="err" id="passErr" hidden></div>
       </div>
     </fieldset>
-    <div class="note">Transfer Defteri · sürüm 2.11</div>
+    <div class="note">Transfer Defteri · sürüm 2.12</div>
   </div>
 </div>
 
@@ -1177,7 +1177,7 @@ sb.auth.onAuthStateChange((ev,s)=>{
 
 /* ---------- data layer ---------- */
 const MAP={billTo:"bill_to",plate:"plate",driverName:"driver_name",driverPhone:"driver_phone",agent:"agent",passengers:"passengers",booster:"booster",retReceiveAmount:"ret_receive_amount",retReceiveCur:"ret_receive_cur",retReceived:"ret_received",retPayAmount:"ret_pay_amount",retPayCur:"ret_pay_cur",retPaid:"ret_paid",date:"date",time:"time",flight:"flight",returnDate:"return_date",returnTime:"return_time",returnFlight:"return_flight",firstName:"first_name",lastName:"last_name",phone:"phone",email:"email",language:"language",adults:"adults",children:"children",childAges:"child_ages",infants:"infants",babySeat:"baby_seat",luggage:"luggage",hotel:"hotel",area:"area",from:"from_place",to:"to_place",vehicle:"vehicle",receiveAmount:"receive_amount",receiveCur:"receive_cur",payAmount:"pay_amount",payCur:"pay_cur",payTo:"pay_to",received:"received",paid:"paid",status:"status",reminderMin:"reminder_min",note:"note",customerNote:"customer_note",photos:"photos",source:"source",createdAt:"created_at",updatedAt:"updated_at"};
-const fromDb=r=>{const o={id:r.id};for(const k in MAP)o[k]=r[MAP[k]];if(o.time)o.time=String(o.time).slice(0,5);if(o.returnTime)o.returnTime=String(o.returnTime).slice(0,5);o.childAges=o.childAges||[];o.photos=o.photos||[];o.uetdsStatus=r.uetds_status||"";o.uetdsRef=r.uetds_ref||"";o.uetdsMsg=r.uetds_msg||"";return o;};
+const fromDb=r=>{const o={id:r.id};for(const k in MAP)o[k]=r[MAP[k]];if(o.time)o.time=String(o.time).slice(0,5);if(o.returnTime)o.returnTime=String(o.returnTime).slice(0,5);o.childAges=o.childAges||[];o.photos=o.photos||[];o.tripState=r.trip_state||"";o.retTripState=r.ret_trip_state||"";o.uetdsStatus=r.uetds_status||"";o.uetdsRef=r.uetds_ref||"";o.uetdsMsg=r.uetds_msg||"";return o;};
 const toDb=o=>{const r={};for(const k in MAP){if(k==="createdAt"||k==="updatedAt")continue;let v=o[k];if(v===""||v===undefined)v=null;if(["time","returnTime","returnDate","luggage"].includes(k)&&!v)v=null;r[MAP[k]]=v;}r.company_id=company.id;return r;};
 
 async function fetchAllBookings(){
@@ -1299,7 +1299,7 @@ function legs(){
   const out=[];
   bookings.forEach(b=>{
     out.push(b.returnDate?Object.assign({},b,{_leg:"arr"}):b);
-    if(b.returnDate)out.push(Object.assign({},b,{_leg:"ret",_rid:b.id,date:b.returnDate,time:b.returnTime||"",flight:b.returnFlight||"",receiveAmount:b.retReceiveAmount||0,receiveCur:b.retReceiveCur||b.receiveCur,received:!!b.retReceived,payAmount:b.retPayAmount||0,payCur:b.retPayCur||b.payCur,paid:!!b.retPaid,from:b.hotel||b.to||"Otel",to:(b.from&&/Havalimanı|Airport|AYT|GZP|DLM/i.test(b.from))?b.from:"Havalimanı"}));
+    if(b.returnDate)out.push(Object.assign({},b,{_leg:"ret",_rid:b.id,date:b.returnDate,time:b.returnTime||"",flight:b.returnFlight||"",receiveAmount:b.retReceiveAmount||0,receiveCur:b.retReceiveCur||b.receiveCur,received:!!b.retReceived,payAmount:b.retPayAmount||0,payCur:b.retPayCur||b.payCur,paid:!!b.retPaid,tripState:b.retTripState||"",from:b.hotel||b.to||"Otel",to:(b.from&&/Havalimanı|Airport|AYT|GZP|DLM/i.test(b.from))?b.from:"Havalimanı"}));
   });
   return out;
 }
@@ -1366,6 +1366,7 @@ function card(b){
         ${b.babySeat?`<span class="chip acc">${ic("baby")}Bebek koltuğu</span>`:""}
         ${b.booster?`<span class="chip acc">${ic("seat")}Yükseltici</span>`:""}
         ${(b.passengers||[]).length>1?`<span class="chip">${ic("idcard")}${(b.passengers||[]).length} isim</span>`:""}
+        ${b.tripState?`<span class="chip ${b.tripState==="dropped"?"ok":"info"}">${({onway:"🚐 Şoför yolda",picked:"🧳 Yolcu araçta",dropped:"✅ Bırakıldı"})[b.tripState]||""}</span>`:""}
         ${uOn()&&b.uetdsStatus?(()=>{const u=U_ST[b.uetdsStatus]||["U-ETDS",""];return `<span class="chip ${u[1]}">${ic("idcard")}${u[0]}</span>`;})():""}
         ${Number(b.receiveAmount)>0?`<span class="chip ${b.received?"ok":"warn"}">${ic(b.received?"check":"wallet")}${b.received?"Tahsil edildi":"Tahsilat bekliyor"}</span>`:""}
         ${pay}
@@ -2133,8 +2134,17 @@ function updDrvSend(){const d=drvSel();const a=$("drvSend");if(d&&d.phone){a.hid
 $("fDriver").addEventListener("change",updDrvSend);
 function updTrack(){const f=($("fFlight").value||"").replace(/\s+/g,"").toLowerCase();$("fTrack").hidden=f.length<3;$("fTrack").href="https://www.flightradar24.com/data/flights/"+encodeURIComponent(f);}
 $("fFlight").addEventListener("input",updTrack);
-function renderDrvList(){const list=drivers();$("drvList").innerHTML=list.length?list.map((d,i)=>`<div class="drvrow"><b>${esc(d.name)}</b><span style="color:var(--muted)">${esc(d.phone||"")}${d.doc?" · TC ••••"+esc(String(d.doc).slice(-3)):""}</span><button type="button" class="btn sm" data-del="${i}">Sil</button></div>`).join(""):'<div class="hint" style="padding:4px 0">Henüz şoför eklenmedi.</div>';
-  $("drvList").querySelectorAll("[data-del]").forEach(bt=>bt.addEventListener("click",()=>{const l=drivers().slice();l.splice(+bt.dataset.del,1);saveDrivers(l);}));}
+function renderDrvList(){const list=drivers();$("drvList").innerHTML=list.length?list.map((d,i)=>`<div class="drvrow"><b>${esc(d.name)}</b><span style="color:var(--muted)">${esc(d.phone||"")}${d.doc?" · TC ••••"+esc(String(d.doc).slice(-3)):""}</span><button type="button" class="btn sm" data-lnk="${i}">Şoför ekranı</button><button type="button" class="btn sm" data-del="${i}">Sil</button></div>`).join(""):'<div class="hint" style="padding:4px 0">Henüz şoför eklenmedi.</div>';
+  $("drvList").querySelectorAll("[data-del]").forEach(bt=>bt.addEventListener("click",()=>{const l=drivers().slice();l.splice(+bt.dataset.del,1);saveDrivers(l);}));
+  $("drvList").querySelectorAll("[data-lnk]").forEach(bt=>bt.addEventListener("click",()=>openDrvLink(drivers()[+bt.dataset.lnk])));}
+async function drvLinkUrl(name,renew){const {data,error}=await sb.rpc("driver_link",{p_name:name,p_new:!!renew});if(error){toast(window.TD_DEMO?"Demo modunda şoför linki oluşturulamaz":"Link oluşturulamadı: "+errMsg(error));return null;}return location.origin+ROOT+"s/?t="+data;}
+async function openDrvLink(d){if(!d)return;const u=await drvLinkUrl(d.name,false);if(!u)return;
+  const msg=`Merhaba ${d.name}, ${company.name||""} işlerin bu linkte. Telefonunda ana ekrana ekle; yola çıkınca, yolcuyu alınca ve bırakınca düğmeye bas:\n${u}`;
+  const ov=document.createElement("div");ov.className="tkov";
+  ov.innerHTML=`<div class="tkbox"><b style="font-size:18px">${esc(d.name)} · Şoför ekranı</b><div class="hint" style="padding:0">Şoför bu linkte yalnızca kendisine atanan işleri görür (dün–3 gün sonrası). "Yola çıktım / Yolcuyu aldım / Bıraktım" dedikçe kartlarda anında görürsünüz.</div><code style="word-break:break-all;font-size:13px;background:var(--surface2);padding:8px;border-radius:8px">${esc(u)}</code><div class="btnrow">${d.phone?`<a class="btn gold" target="_blank" rel="noopener" href="${esc(waUrl(d.phone,msg))}">WhatsApp'tan gönder</a>`:""}<button type="button" class="btn" id="dlCopy">Kopyala</button></div><div class="btnrow"><button type="button" class="btn sm warn" id="dlNew">Linki yenile (eskisi çalışmaz)</button><button type="button" class="btn sm" id="dlClose">Kapat</button></div></div>`;
+  document.body.appendChild(ov);const close=()=>ov.remove();ov.addEventListener("click",e=>{if(e.target===ov)close();});$("dlClose").addEventListener("click",close);
+  $("dlCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(u);toast("Link kopyalandı");}catch(e){}});
+  $("dlNew").addEventListener("click",async()=>{if(!window.confirm(d.name+" için yeni link oluşturulsun mu? Eski link çalışmaz hâle gelir."))return;const n=await drvLinkUrl(d.name,true);if(n){close();toast("Yeni link oluşturuldu");openDrvLink(d);}});}
 async function saveDrivers(list){const {error}=await sb.from("settings").upsert({company_id:company.id,drivers:list});if(error)return toast("Kaydedilemedi: "+errMsg(error));settings.drivers=list;renderDrvList();toast("Şoför listesi kaydedildi");}
 $("drvAdd").addEventListener("click",()=>{const n=$("drvName").value.trim(),ph=$("drvPhone").value.trim(),doc=$("drvDoc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!n)return toast("Şoför adını yazın");const l=drivers().filter(x=>x.name!==n);const o={name:n,phone:ph};if(doc){o.doc=doc;o.sex=$("drvSex").value;o.nat="TR";}l.push(o);$("drvName").value="";$("drvPhone").value="";$("drvDoc").value="";saveDrivers(l);});
 /* ---------- günün işleri ---------- */
